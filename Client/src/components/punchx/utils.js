@@ -7,12 +7,19 @@ export const formatDuration = (ms = 0) => {
   return `${h}:${m}:${s}`;
 };
 
+
 export const formatDateTime = (value) => {
   if (!value) return "-";
-  return new Date(value).toLocaleString("en-US", {
-    timeZone: "America/New_York",
-    month: "short",
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "2-digit",
+    month: "short",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,

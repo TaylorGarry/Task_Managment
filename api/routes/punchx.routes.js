@@ -13,6 +13,10 @@ import {
   startBreak,
   startShift,
   getMonthlyWOUtilization,
+  getSuperAdminDailyStatusRange,
+  exportSuperAdminDailyStatusRangeExcel,
+  connectionHeartbeat,
+  disconnectShift,
 } from "../Controllers/punchx.controller.js";
 import { cacheGetResponse, invalidateCacheTag } from "../Middlewares/responseCache.middleware.js";
 
@@ -27,6 +31,28 @@ router.post("/shift/end", invalidateCacheTag("attendance"), endShift);
 router.post("/break/start", invalidateCacheTag("attendance"), startBreak);
 router.post("/break/end", invalidateCacheTag("attendance"), endBreak);
 router.post("/activity", invalidateCacheTag("attendance"), postActivity);
+
+router.post(
+  "/connection/heartbeat",
+  invalidateCacheTag("attendance"),
+  connectionHeartbeat
+);
+
+router.post(
+  "/shift/disconnect",
+  invalidateCacheTag("attendance"),
+  disconnectShift
+);
+router.get(
+  "/superadmin/daily-status/range",
+  getSuperAdminDailyStatusRange
+);
+
+router.get(
+  "/superadmin/daily-status/export-range",
+  exportSuperAdminDailyStatusRangeExcel
+);
+
 router.get(
   "/manager/team-status",
   cacheGetResponse({ keyPrefix: "team-status", ttlMs: 15 * 1000, tag: "attendance" }),
