@@ -39,6 +39,7 @@ export const getRoleType = (userLike = {}) => {
 
   if (accountType === "superadmin") return "superAdmin";
   if (accountType === "floorstatus") return "floorStatus";
+  if (accountType === "vendor") return "vendor";
   if (accountType === "supervisor") return "supervisor";
   if (accountType === "agent") return "agent";
 

@@ -49,6 +49,15 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     req.user = user;
+    const isVendorIdCardRequest =
+      req.method === "GET" &&
+      String(req.originalUrl || "").split("?")[0].endsWith("/vendor/id-cards");
+    if (
+      user.roleType === "vendor" &&
+      !isVendorIdCardRequest
+    ) {
+      return res.status(403).json({ message: "Vendor accounts can only access employee ID cards" });
+    }
     next();
   } catch (err) {
     console.error("Auth Middleware Error:", err.message);

@@ -79,6 +79,7 @@ import {
   signup,
   login,
   getAllEmployees,
+  getVendorIdCardEmployees,
   updateProfile,
   createCoreTeamUser,
   updateUserByAdmin,
@@ -123,6 +124,7 @@ router.post("/signup", authMiddleware, signup);
 router.post("/login", login);
 router.post("/logout", logout);
 router.get("/employees", authMiddleware, getAllEmployees);
+router.get("/vendor/id-cards", authMiddleware, getVendorIdCardEmployees);
 router.get("/employees/export", authMiddleware, exportEmployeeDetailsExcel);
 router.get("/employees/managers", authMiddleware, getReportingManagers);
 router.post("/update-profile", authMiddleware, updateProfile);

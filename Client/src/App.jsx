@@ -834,6 +834,7 @@ import { disconnectSocket, updateSocketAuth } from "./socket.js";
 import TicketManagement from "./pages/TicketManagement.jsx";
 import SalarySlips from "./pages/SalarySlips.jsx";
 import FloorStatusDashboard from "./pages/FloorStatusDashboard.jsx";
+import VendorIdCards from "./pages/VendorIdCards.jsx";
 import { subscribeUserToPush } from "./utils/pushNotifications.js";
 import EmployeeOnboardingEsign from "./pages/EmployeeOnboardingEsign.jsx";
 import PublicEmployeeDetails from "./pages/PublicEmployeeDetails.jsx";
@@ -1160,8 +1161,13 @@ function App() {
     location.pathname.startsWith("/salary-slips") ||
     location.pathname === "/login";
   const isFloorStatusUser = isFloorStatus(user);
+  const isVendorUser = getRoleType(user) === "vendor";
 
   useEffect(() => {
+    if (isVendorUser) {
+      disconnectSocket();
+      return;
+    }
     if (isFloorStatusUser) {
       disconnectSocket();
       return;
@@ -1171,9 +1177,10 @@ function App() {
       return;
     }
     disconnectSocket();
-  }, [isFloorStatusUser, user?._id, user?.id, user?.token]);
+  }, [isFloorStatusUser, isVendorUser, user?._id, user?.id, user?.token]);
 
   useEffect(() => {
+    if (isVendorUser) return;
     if (isFloorStatusUser) return;
     if (!(user?._id || user?.id)) return;
 
@@ -1182,7 +1189,16 @@ function App() {
     };
 
     initPushNotifications();
-  }, [isFloorStatusUser, user?._id, user?.id, user?.token]);
+  }, [isFloorStatusUser, isVendorUser, user?._id, user?.id, user?.token]);
+
+  if (user && isVendorUser) {
+    return (
+      <Routes>
+        <Route path="/vendor/id-cards" element={<VendorIdCards />} />
+        <Route path="*" element={<Navigate to="/vendor/id-cards" replace />} />
+      </Routes>
+    );
+  }
 
   if (user && isTransportDepartment && !isTransportAllowedPath) {
     return <Navigate to="/attendance-update" replace />;
@@ -1344,6 +1360,7 @@ function App() {
         />
 
         <Route path="/login" element={<Login />} />
+        <Route path="/vendor/id-cards" element={<VendorIdCards />} />
         <Route
           path="/floor-status"
           element={

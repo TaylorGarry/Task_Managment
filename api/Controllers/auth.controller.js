@@ -1529,6 +1529,28 @@ export const getAllEmployees = async (req, res) => {
   }
 };
 
+export const getVendorIdCardEmployees = async (req, res) => {
+  try {
+    if (getRoleType(req.user || {}) !== "vendor") {
+      return res.status(403).json({ message: "Vendor account required" });
+    }
+
+    const employees = await User.find({
+      accountType: { $in: SUPER_ADMIN_VISIBLE_ROLES.filter((role) => role !== "superAdmin") },
+      isActive: { $ne: false },
+      employmentStatus: { $ne: "Exited" },
+    })
+      .select("realName username empId department designation bloodGroup contactNumber emergencyContactNumber profilePhotoUrl")
+      .sort({ realName: 1, username: 1 })
+      .lean();
+
+    return res.status(200).json(employees);
+  } catch (error) {
+    console.error("Vendor ID card list error:", error);
+    return res.status(500).json({ message: "Failed to load employee ID cards" });
+  }
+};
+
 export const updateProfile = async (req, res) => {
   try {
     const userId = req.user?.id;
