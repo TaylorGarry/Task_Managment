@@ -35,6 +35,7 @@ import {
   sendOnboardingEmail,
 } from "../utils/onboardingEmail.js";
 import { generateOfferLetterPDF } from "../utils/offerLetter.service.js";
+import OnboardingApplication from "../Modals/OnboardingApplication.modal.js";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -670,6 +671,7 @@ const refreshSignedPdfForSignature = async (signatureItem = {}, fallbackDocument
   };
 };
 
+
 export const signup = async (req, res) => {
   try {
     const {
@@ -705,7 +707,9 @@ export const signup = async (req, res) => {
       ctc,
       inHandSalary,
       transportAllowance,
+      onboardId, // <── ADDED THIS
     } = req.body;
+
     const normalizedDepartment = normalizeDepartment(department);
     const storageDepartment = toStorageDepartment(normalizedDepartment);
     const storageRole = toStorageAccountType(accountType, isTeamLeader);
@@ -713,54 +717,32 @@ export const signup = async (req, res) => {
     const storageIsTeamLeader = storageRole.isTeamLeader;
     const isEmployeeFlow = storageAccountType === "employee";
 
-    const superAdminExists = await User.exists({
-      accountType: "superAdmin",
-    });
-
+    const superAdminExists = await User.exists({ accountType: "superAdmin" });
     const isFirstSuperAdmin = !superAdminExists && storageAccountType === "superAdmin";
-
     const isAdminOrSuperAdmin = isPrivilegedUser(req.user || {});
 
     if (!isAdminOrSuperAdmin && !isFirstSuperAdmin) {
-      return res.status(403).json({
-        message: "Only admin, super admin and HR can create users",
-      });
+      return res.status(403).json({ message: "Only admin, super admin and HR can create users" });
     }
 
     if (!username || !password || !normalizedDepartment || !accountType) {
-      return res.status(400).json({
-        message:
-          "Username, password, department, and account type are required",
-      });
+      return res.status(400).json({ message: "Username, password, department, and account type are required" });
     }
 
     if (isEmployeeFlow && !isCoreTeam && !shiftLabel) {
-      return res.status(400).json({
-        message: "Shift label is required for non-core team employees",
-      });
+      return res.status(400).json({ message: "Shift label is required for non-core team employees" });
     }
 
     if (isEmployeeFlow) {
       if (!realName || !dateOfJoining || !designation) {
-        return res.status(400).json({
-          message:
-            "Real name, joining date, and designation are required for employees",
-        });
+        return res.status(400).json({ message: "Real name, joining date, and designation are required for employees" });
       }
     }
 
-    const [userExists] = await Promise.all([
-      User.exists({ username }),
-    ]);
+    const [userExists] = await Promise.all([User.exists({ username })]);
 
-    if (
-      storageAccountType === "superAdmin" &&
-      superAdminExists &&
-      req.user?.accountType !== "superAdmin"
-    ) {
-      return res.status(403).json({
-        message: "Only super admin can create another super admin",
-      });
+    if (storageAccountType === "superAdmin" && superAdminExists && req.user?.accountType !== "superAdmin") {
+      return res.status(403).json({ message: "Only super admin can create another super admin" });
     }
 
     if (userExists) {
@@ -822,11 +804,6 @@ export const signup = async (req, res) => {
       inHandSalary: normalizeOptionalAmount(inHandSalary),
       transportAllowance: normalizeOptionalAmount(transportAllowance),
       policyDocuments: effectivePolicyDocuments,
-      // policySignatures: effectivePolicyDocuments.map((url) => ({
-      //   documentUrl: url,
-      //   employee: { signed: false },
-      //   hr: { signed: false },
-      // })),
       policySignatures: ONBOARDING_POLICY_DOCS.map((p) => ({
         documentUrl: `/policies/${p.file}`,
         documentKey: p.key,
@@ -835,6 +812,7 @@ export const signup = async (req, res) => {
         hr: { signed: false },
       })),
     };
+    
     const newUser = await User.create(newUserPayload);
 
     const populatedUser = await User.findById(newUser._id)
@@ -842,39 +820,23 @@ export const signup = async (req, res) => {
       .select("-password")
       .lean();
 
-    // if (isEmployeeFlow && populatedUser?.personalEmailId) {
-    //   try {
-    //     const { rawToken } = await createEmployeeOnboardingToken(populatedUser._id);
-    //     const baseUrl = String(
-    //       process.env.EMPLOYEE_ONBOARDING_URL_BASE || "http://localhost:5173/#/employee-onboarding"
-    //     ).trim();
-    //     const uploadLink = `${baseUrl}?token=${encodeURIComponent(rawToken)}`;
-    //     const joiningDateText = dateOfJoining
-    //       ? new Date(dateOfJoining).toLocaleDateString("en-GB", {
-    //         day: "2-digit",
-    //         month: "long",
-    //         year: "numeric",
-    //       })
-    //       : "";
-    //     await sendOnboardingEmail({
-    //       to: populatedUser.personalEmailId,
-    //       realName: populatedUser.realName || populatedUser.username || "Candidate",
-    //       joiningDateText,
-    //       uploadLink,
-    //     });
-    //     console.log("Onboarding email sent to:", populatedUser.personalEmailId);
-    //   } catch (emailError) {
-    //     console.error("Onboarding email send failed:", emailError?.message || emailError);
-    //   }
-    // }
+    // ── STEP 5: Mark the onboarding application as completed ──
+    if (onboardId) {
+      try {
+        await OnboardingApplication.findByIdAndUpdate(onboardId, {
+          status: "completed"
+        });
+        console.log(`Onboarding application ${onboardId} marked as completed.`);
+      } catch (err) {
+        console.error("Failed to update onboarding status:", err);
+      }
+    }
 
     if (isEmployeeFlow && populatedUser?.personalEmailId) {
       try {
-        // ── 1. Two separate one-time tokens: esign + upload ──
         const { rawToken: uploadToken } = await createEmployeeOnboardingToken(populatedUser._id, "upload");
         const { rawToken: esignToken } = await createEmployeeOnboardingToken(populatedUser._id, "esign");
 
-        // ── 2. HashRouter URLs — '#' is required, query lives after the route ──
         const baseUrl = String(
           process.env.PUBLIC_ONBOARDING_URL_BASE || "http://localhost:5173"
         ).replace(/\/$/, "");
@@ -890,7 +852,6 @@ export const signup = async (req, res) => {
           })
           : "";
 
-        // ── 3. Generate the offer letter PDF ──
         let offerLetterPath = null;
         try {
           offerLetterPath = await generateOfferLetterPDF(populatedUser);
@@ -898,7 +859,6 @@ export const signup = async (req, res) => {
           console.error("Offer letter PDF generation failed:", pdfErr?.message || pdfErr);
         }
 
-        // ── 4. Send the email with 5 attachments + both links ──
         await sendOnboardingEmail({
           to: populatedUser.personalEmailId,
           realName: populatedUser.realName || populatedUser.username || "Candidate",
@@ -912,7 +872,6 @@ export const signup = async (req, res) => {
           })),
         });
 
-        // ── 5. Persist PDF path + send timestamp ──
         await User.updateOne(
           { _id: populatedUser._id },
           { $set: { offerLetterPath, onboardingEmailSentAt: new Date() } }
@@ -923,6 +882,7 @@ export const signup = async (req, res) => {
         console.error("Onboarding email send failed:", emailError?.message || emailError);
       }
     }
+
     await notifySuperAdminsForHrAction({
       actor: req.user,
       action: "user_created",
@@ -942,6 +902,279 @@ export const signup = async (req, res) => {
     });
   }
 };
+
+// export const signup = async (req, res) => {
+//   try {
+//     const {
+//       username,
+//       password,
+//       accountType,
+//       department,
+//       shiftLabel,
+//       isCoreTeam,
+//       isTeamLeader,
+//       realName,
+//       pseudoName,
+//       dateOfJoining,
+//       dob,
+//       permanentAddress,
+//       currentAddress,
+//       pickupLocation,
+//       bloodGroup,
+//       emergencyContactNumber,
+//       emergencyContactName,
+//       emergencyContactRelation,
+//       personalEmailId,
+//       transportOffice,
+//       docsStatus,
+//       documents,
+//       designation,
+//       officeLocation,
+//       reportingManager,
+//       policyDocuments,
+//       employmentType,
+//       profilePhotoUrl,
+//       profilePhotoPublicId,
+//       ctc,
+//       inHandSalary,
+//       transportAllowance,
+//     } = req.body;
+//     const normalizedDepartment = normalizeDepartment(department);
+//     const storageDepartment = toStorageDepartment(normalizedDepartment);
+//     const storageRole = toStorageAccountType(accountType, isTeamLeader);
+//     const storageAccountType = storageRole.accountType;
+//     const storageIsTeamLeader = storageRole.isTeamLeader;
+//     const isEmployeeFlow = storageAccountType === "employee";
+
+//     const superAdminExists = await User.exists({
+//       accountType: "superAdmin",
+//     });
+
+//     const isFirstSuperAdmin = !superAdminExists && storageAccountType === "superAdmin";
+
+//     const isAdminOrSuperAdmin = isPrivilegedUser(req.user || {});
+
+//     if (!isAdminOrSuperAdmin && !isFirstSuperAdmin) {
+//       return res.status(403).json({
+//         message: "Only admin, super admin and HR can create users",
+//       });
+//     }
+
+//     if (!username || !password || !normalizedDepartment || !accountType) {
+//       return res.status(400).json({
+//         message:
+//           "Username, password, department, and account type are required",
+//       });
+//     }
+
+//     if (isEmployeeFlow && !isCoreTeam && !shiftLabel) {
+//       return res.status(400).json({
+//         message: "Shift label is required for non-core team employees",
+//       });
+//     }
+
+//     if (isEmployeeFlow) {
+//       if (!realName || !dateOfJoining || !designation) {
+//         return res.status(400).json({
+//           message:
+//             "Real name, joining date, and designation are required for employees",
+//         });
+//       }
+//     }
+
+//     const [userExists] = await Promise.all([
+//       User.exists({ username }),
+//     ]);
+
+//     if (
+//       storageAccountType === "superAdmin" &&
+//       superAdminExists &&
+//       req.user?.accountType !== "superAdmin"
+//     ) {
+//       return res.status(403).json({
+//         message: "Only super admin can create another super admin",
+//       });
+//     }
+
+//     if (userExists) {
+//       return res.status(400).json({ message: "User already exists" });
+//     }
+
+//     const selectedShift = !isCoreTeam ? shiftMapping[shiftLabel] : null;
+
+//     if (isEmployeeFlow && !isCoreTeam && !selectedShift) {
+//       return res.status(400).json({ message: "Invalid shift label" });
+//     }
+
+//     const hashedPassword = await bcrypt.hash(password, 10);
+
+//     const normalizedDocuments = normalizeDocumentList(documents);
+//     const effectivePolicyDocuments = resolvePolicyDocuments(policyDocuments);
+//     const normalizedEmploymentType = normalizeEmploymentType(employmentType);
+//     const normalizedTransportOffice = toBooleanYesNo(transportOffice, "No");
+//     const normalizedDocsStatus = computeDocsStatus({
+//       employmentType: normalizedEmploymentType,
+//       documents: normalizedDocuments,
+//       fallback: toBooleanYesNo(docsStatus, "No"),
+//     });
+
+//     const generatedEmpId = isEmployeeFlow ? await generateNextEmployeeId() : "";
+
+//     const newUserPayload = {
+//       username,
+//       password: hashedPassword,
+//       accountType: storageAccountType,
+//       department: storageDepartment,
+//       isCoreTeam: isEmployeeFlow && !!isCoreTeam,
+//       isTeamLeader: Boolean(storageIsTeamLeader),
+//       shift: selectedShift?.shift || null,
+//       shiftStartHour: selectedShift?.shiftStartHour || null,
+//       shiftEndHour: selectedShift?.shiftEndHour || null,
+//       realName: realName || "",
+//       pseudoName: pseudoName || "",
+//       empId: generatedEmpId,
+//       dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : null,
+//       dob: dob ? new Date(dob) : null,
+//       permanentAddress: String(permanentAddress || "").trim(),
+//       currentAddress: String(currentAddress || "").trim(),
+//       bloodGroup: String(bloodGroup || "").trim(),
+//       emergencyContactNumber: String(emergencyContactNumber || "").trim(),
+//       emergencyContactName: String(emergencyContactName || "").trim(),
+//       emergencyContactRelation: String(emergencyContactRelation || "").trim(),
+//       personalEmailId: String(personalEmailId || "").trim(),
+//       transportOffice: normalizedTransportOffice,
+//       docsStatus: normalizedDocsStatus,
+//       employmentType: normalizedEmploymentType,
+//       documents: normalizedDocuments,
+//       designation: designation || "",
+//       officeLocation: String(officeLocation || "").trim(),
+//       reportingManager: reportingManager || null,
+//       profilePhotoUrl: String(profilePhotoUrl || "").trim(),
+//       profilePhotoPublicId: String(profilePhotoPublicId || "").trim(),
+//       ctc: normalizeOptionalAmount(ctc),
+//       inHandSalary: normalizeOptionalAmount(inHandSalary),
+//       transportAllowance: normalizeOptionalAmount(transportAllowance),
+//       policyDocuments: effectivePolicyDocuments,
+//       // policySignatures: effectivePolicyDocuments.map((url) => ({
+//       //   documentUrl: url,
+//       //   employee: { signed: false },
+//       //   hr: { signed: false },
+//       // })),
+//       policySignatures: ONBOARDING_POLICY_DOCS.map((p) => ({
+//         documentUrl: `/policies/${p.file}`,
+//         documentKey: p.key,
+//         documentTitle: p.title,
+//         employee: { signed: false },
+//         hr: { signed: false },
+//       })),
+//     };
+//     const newUser = await User.create(newUserPayload);
+
+//     const populatedUser = await User.findById(newUser._id)
+//       .populate("reportingManager", "username realName")
+//       .select("-password")
+//       .lean();
+
+//     // if (isEmployeeFlow && populatedUser?.personalEmailId) {
+//     //   try {
+//     //     const { rawToken } = await createEmployeeOnboardingToken(populatedUser._id);
+//     //     const baseUrl = String(
+//     //       process.env.EMPLOYEE_ONBOARDING_URL_BASE || "http://localhost:5173/#/employee-onboarding"
+//     //     ).trim();
+//     //     const uploadLink = `${baseUrl}?token=${encodeURIComponent(rawToken)}`;
+//     //     const joiningDateText = dateOfJoining
+//     //       ? new Date(dateOfJoining).toLocaleDateString("en-GB", {
+//     //         day: "2-digit",
+//     //         month: "long",
+//     //         year: "numeric",
+//     //       })
+//     //       : "";
+//     //     await sendOnboardingEmail({
+//     //       to: populatedUser.personalEmailId,
+//     //       realName: populatedUser.realName || populatedUser.username || "Candidate",
+//     //       joiningDateText,
+//     //       uploadLink,
+//     //     });
+//     //     console.log("Onboarding email sent to:", populatedUser.personalEmailId);
+//     //   } catch (emailError) {
+//     //     console.error("Onboarding email send failed:", emailError?.message || emailError);
+//     //   }
+//     // }
+
+//     if (isEmployeeFlow && populatedUser?.personalEmailId) {
+//       try {
+//         // ── 1. Two separate one-time tokens: esign + upload ──
+//         const { rawToken: uploadToken } = await createEmployeeOnboardingToken(populatedUser._id, "upload");
+//         const { rawToken: esignToken } = await createEmployeeOnboardingToken(populatedUser._id, "esign");
+
+//         // ── 2. HashRouter URLs — '#' is required, query lives after the route ──
+//         const baseUrl = String(
+//           process.env.PUBLIC_ONBOARDING_URL_BASE || "http://localhost:5173"
+//         ).replace(/\/$/, "");
+
+//         const uploadLink = `${baseUrl}/#/onboarding/upload?token=${encodeURIComponent(uploadToken)}`;
+//         const esignLink = `${baseUrl}/#/onboarding/esign?token=${encodeURIComponent(esignToken)}`;
+
+//         const joiningDateText = dateOfJoining
+//           ? new Date(dateOfJoining).toLocaleDateString("en-GB", {
+//             day: "2-digit",
+//             month: "long",
+//             year: "numeric",
+//           })
+//           : "";
+
+//         // ── 3. Generate the offer letter PDF ──
+//         let offerLetterPath = null;
+//         try {
+//           offerLetterPath = await generateOfferLetterPDF(populatedUser);
+//         } catch (pdfErr) {
+//           console.error("Offer letter PDF generation failed:", pdfErr?.message || pdfErr);
+//         }
+
+//         // ── 4. Send the email with 5 attachments + both links ──
+//         await sendOnboardingEmail({
+//           to: populatedUser.personalEmailId,
+//           realName: populatedUser.realName || populatedUser.username || "Candidate",
+//           joiningDateText,
+//           uploadLink,
+//           esignLink,
+//           offerLetterPath,
+//           extraAttachments: ONBOARDING_POLICY_DOCS.map((p) => ({
+//             filename: p.file,
+//             path: path.resolve("assets/policies", p.file),
+//           })),
+//         });
+
+//         // ── 5. Persist PDF path + send timestamp ──
+//         await User.updateOne(
+//           { _id: populatedUser._id },
+//           { $set: { offerLetterPath, onboardingEmailSentAt: new Date() } }
+//         );
+
+//         console.log("Onboarding email sent to:", populatedUser.personalEmailId);
+//       } catch (emailError) {
+//         console.error("Onboarding email send failed:", emailError?.message || emailError);
+//       }
+//     }
+//     await notifySuperAdminsForHrAction({
+//       actor: req.user,
+//       action: "user_created",
+//       target: populatedUser,
+//       io: req.io,
+//     });
+
+//     return res.status(201).json({
+//       message: "User created successfully",
+//       user: withRoleType(populatedUser),
+//     });
+//   } catch (error) {
+//     console.error("Signup error:", error);
+//     return res.status(500).json({
+//       message: "Server error",
+//       error: error.message,
+//     });
+//   }
+// };
 
 export const createCoreTeamUser = async (req, res) => {
   try {

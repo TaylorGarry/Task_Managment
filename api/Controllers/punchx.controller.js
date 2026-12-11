@@ -3631,14 +3631,16 @@ export const getSuperAdminDailyStatus = async (req, res) => {
   try {
     const role = String(req.user?.roleType || req.user?.accountType || "").toLowerCase();
     const isSuperAdmin = role === "superadmin";
+    const isHR = role === "hr" || role === "humanresources" ||
+      String(req.user?.department || "").trim().toLowerCase() === "hr";
     const isSupervisor = role === "supervisor" || Boolean(req.user?.isTeamLeader);
 
-    if (!isSuperAdmin && !isSupervisor) {
-      return res.status(403).json({ message: "Only superAdmin or supervisor can access this dashboard" });
+    if (!isSuperAdmin && !isHR && !isSupervisor) {
+      return res.status(403).json({ message: "Only superAdmin, HR, or supervisor can access this dashboard" });
     }
 
     const payload = await buildDailyStatusPayload({
-      requester: req.user || {},
+      requester: isHR ? { ...(req.user || {}), roleType: "superAdmin", accountType: "superAdmin" } : req.user || {},
       dateKey: req.query?.dateKey,
     });
 

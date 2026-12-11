@@ -1039,7 +1039,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { getRoleType } from "../utils/roleAccess.js";
+import { getRoleType, isHrDepartment } from "../utils/roleAccess.js";
 import { getDailyStatus } from "../utils/dailyStatusApi.js";
 
 // const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
@@ -1451,7 +1451,7 @@ const SuperAdminLoginStatus = () => {
   
   const userRole = getRoleType(currentUser);
   const isSuperAdminView = userRole === "superAdmin";
-  const isHR = userRole === "hr";
+  const isHR = isHrDepartment(currentUser);
   const isSupervisor = userRole === "supervisor" || currentUser?.isTeamLeader === true;
   
   // Allow WO view for SuperAdmin, HR, and Supervisor/TeamLeader
@@ -1544,7 +1544,7 @@ const SuperAdminLoginStatus = () => {
     setLoading(true);
     setError("");
     try {
-      const endpoint = isSuperAdminView
+      const endpoint = isSuperAdminView || isHR
         ? `${API_URL}/punchx/superadmin/daily-status`
         : `${API_URL}/punchx/manager/team-status`;
       const resCurrent = await getDailyStatus({ endpoint, dateKey, token, force });
