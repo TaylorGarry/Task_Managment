@@ -79,6 +79,7 @@ const userSchema = new mongoose.Schema(
         "AM",
         "agent",
         "supervisor",
+        "vendor",
       ],
       default: "employee",
     },
@@ -93,21 +94,21 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["Start", "Mid", "End"],
       required: function () {
-        return getRoleType(this) !== "superAdmin" && !this.isCoreTeam;
+        return !["superAdmin", "vendor"].includes(getRoleType(this)) && !this.isCoreTeam;
       },
     },
 
     shiftStartHour: {
       type: Number,
       required: function () {
-        return getRoleType(this) !== "superAdmin" && !this.isCoreTeam;
+        return !["superAdmin", "vendor"].includes(getRoleType(this)) && !this.isCoreTeam;
       },
     },
 
     shiftEndHour: {
       type: Number,
       required: function () {
-        return getRoleType(this) !== "superAdmin" && !this.isCoreTeam;
+        return !["superAdmin", "vendor"].includes(getRoleType(this)) && !this.isCoreTeam;
       },
     },
 

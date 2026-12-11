@@ -167,7 +167,7 @@ const Login = () => {
       };
       const user = await dispatch(loginUser(payload)).unwrap();
       toast.success("Login successful!", { id: "auth-login-success", duration: 2000 });
-      navigate(isFloorStatus(user) ? "/floor-status" : canManageAdminPanels(user) ? "/admin" : "/dashboard");
+      navigate(user?.roleType === "vendor" ? "/vendor/id-cards" : isFloorStatus(user) ? "/floor-status" : canManageAdminPanels(user) ? "/admin" : "/dashboard");
     } catch (err) {
       const message = String(err || "Login failed");
       const normalizedMessage = message.toLowerCase();

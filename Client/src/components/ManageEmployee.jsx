@@ -247,11 +247,11 @@ const ManageEmployee = () => {
   const isFresher = formData.employmentType === "fresher";
   const isHrOverrideActive = Boolean(
     selectedUser?.hrDocumentOverrideUntil &&
-      new Date(selectedUser.hrDocumentOverrideUntil).getTime() > Date.now()
+    new Date(selectedUser.hrDocumentOverrideUntil).getTime() > Date.now()
   );
   const isHrGlobalOverrideActive = Boolean(
     currentUser?.hrGlobalDocumentOverrideUntil &&
-      new Date(currentUser.hrGlobalDocumentOverrideUntil).getTime() > Date.now()
+    new Date(currentUser.hrGlobalDocumentOverrideUntil).getTime() > Date.now()
   );
   const totalEmployees = localEmployees.length;
   const activeEmployees = localEmployees.filter(emp => emp.isActive !== false).length;
@@ -628,6 +628,196 @@ const ManageEmployee = () => {
     }
   };
 
+  // const downloadEmployeeIdCard = async () => {
+  //   const employeeName = formData.realName || selectedUser?.realName || selectedUser?.username || "Employee";
+  //   const designation = formData.designation || selectedUser?.designation || "";
+  //   const empId = formData.empId || selectedUser?.empId || "";
+  //   const bloodGroup = formData.bloodGroup || selectedUser?.bloodGroup || "N/A";
+  //   const contactNumber = formData.contactNumber || selectedUser?.contactNumber || "N/A";
+  //   const emergencyContact = formData.emergencyContactNumber || selectedUser?.emergencyContactNumber || "N/A";
+  //   const photoUrl = formData.profilePhotoUrl || selectedUser?.profilePhotoUrl || "";
+
+  //   const createCardCanvas = () => {
+  //     const canvas = document.createElement("canvas");
+  //     canvas.width = 768;
+  //     canvas.height = 1280;
+  //     const ctx = canvas.getContext("2d");
+  //     return { canvas, ctx };
+  //   };
+
+  //   const frontCard = createCardCanvas();
+  //   const backCard = createCardCanvas();
+  //   if (!frontCard.ctx || !backCard.ctx) {
+  //     toast.error("Unable to generate ID card");
+  //     return;
+  //   }
+  //   const frontCtx = frontCard.ctx;
+  //   const backCtx = backCard.ctx;
+  //   const drawTemplate = (ctx) => {
+  //     const w = 768;
+  //     const h = 1280;
+  //     const topBlueHeight = 150;
+  //     const topWaveY = 126;
+  //     const topWaveAmp = 20;
+  //     const yellowThickness = 12;
+  //     const bottomBlueHeight = 110;
+  //     const bottomWaveY = h - 114;
+  //     const bottomWaveAmp = 16;
+  //     ctx.fillStyle = "#ffffff";
+  //     ctx.fillRect(0, 0, w, h);
+  //     ctx.fillStyle = "#1f4e79";
+  //     ctx.beginPath();
+  //     ctx.moveTo(0, 0);
+  //     ctx.lineTo(w, 0);
+  //     ctx.lineTo(w, topBlueHeight - 6);
+  //     ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp, w * 0.47, topWaveY);
+  //     ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp, 0, topWaveY - 2);
+  //     ctx.closePath();
+  //     ctx.fill();
+  //     ctx.fillStyle = "#f2cf00";
+  //     ctx.beginPath();
+  //     ctx.moveTo(0, topWaveY - 2);
+  //     ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp, w * 0.47, topWaveY);
+  //     ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp, w, topWaveY - 2);
+  //     ctx.lineTo(w, topWaveY + yellowThickness - 2);
+  //     ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp + yellowThickness, w * 0.47, topWaveY + yellowThickness);
+  //     ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp + yellowThickness, 0, topWaveY + yellowThickness - 2);
+  //     ctx.closePath();
+  //     ctx.fill();
+  //     ctx.fillStyle = "#1f4e79";
+  //     ctx.beginPath();
+  //     ctx.moveTo(0, h);
+  //     ctx.lineTo(w, h);
+  //     ctx.lineTo(w, h - bottomBlueHeight + 8);
+  //     ctx.quadraticCurveTo(w * 0.75, bottomWaveY + bottomWaveAmp, w * 0.52, bottomWaveY + 2);
+  //     ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp, 0, bottomWaveY + 2);
+  //     ctx.closePath();
+  //     ctx.fill();
+  //     ctx.fillStyle = "#f2cf00";
+  //     ctx.beginPath();
+  //     ctx.moveTo(0, bottomWaveY + 2);
+  //     ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp, w * 0.5, bottomWaveY + 2);
+  //     ctx.quadraticCurveTo(w * 0.77, bottomWaveY + bottomWaveAmp, w, bottomWaveY + 2);
+  //     // Draw thickness upward
+  //     ctx.lineTo(w, bottomWaveY + 2 - yellowThickness);
+  //     ctx.quadraticCurveTo(w * 0.77, bottomWaveY + bottomWaveAmp - yellowThickness, w * 0.5, bottomWaveY + 2 - yellowThickness);
+  //     ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp - yellowThickness, 0, bottomWaveY + 2 - yellowThickness);
+  //     ctx.closePath();
+  //     ctx.fill();
+  //   };
+
+  //   drawTemplate(frontCtx);
+  //   drawTemplate(backCtx);
+
+  //   frontCtx.textAlign = "center";
+  //   frontCtx.fillStyle = "#f2cf00";
+  //   frontCtx.fillRect(96, 268, 86, 64);
+  //   frontCtx.fillStyle = "#ffffff";
+  //   frontCtx.font = "700 54px Arial";
+  //   frontCtx.fillText("FD", 139, 317);
+  //   frontCtx.fillStyle = "#0f3f69";
+  //   frontCtx.font = "700 66px Arial";
+  //   frontCtx.fillText("BUSINESS", 360, 318);
+  //   frontCtx.fillStyle = "#f2cf00";
+  //   frontCtx.font = "700 30px Arial";
+  //   frontCtx.fillText("Service Private Limited", 384, 366);
+
+  //   const photoX = 224;
+  //   const photoY = 468;
+  //   const photoSize = 308;
+  //   frontCtx.strokeStyle = "#1f4e79";
+  //   frontCtx.lineWidth = 5;
+  //   frontCtx.beginPath();
+  //   frontCtx.arc(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2 + 3, 0, Math.PI * 2);
+  //   frontCtx.stroke();
+
+  //   if (photoUrl) {
+  //     try {
+  //       const photo = await new Promise((resolve, reject) => {
+  //         const img = new window.Image();
+  //         img.crossOrigin = "anonymous";
+  //         img.onload = () => resolve(img);
+  //         img.onerror = reject;
+  //         img.src = photoUrl;
+  //       });
+  //       const srcSize = Math.min(photo.width, photo.height);
+  //       const sx = (photo.width - srcSize) / 2;
+  //       const sy = (photo.height - srcSize) / 2;
+  //       frontCtx.save();
+  //       frontCtx.beginPath();
+  //       frontCtx.arc(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
+  //       frontCtx.clip();
+  //       frontCtx.drawImage(photo, sx, sy, srcSize, srcSize, photoX, photoY, photoSize, photoSize);
+  //       frontCtx.restore();
+  //     } catch {
+  //     }
+  //   }
+
+  //   frontCtx.fillStyle = "#1f4e79";
+  //   frontCtx.textAlign = "center";
+  //   frontCtx.font = "500 54px Arial";
+  //   frontCtx.fillText(employeeName, 384, 840);
+  //   frontCtx.font = "500 46px Arial";
+  //   frontCtx.fillText(designation || "Employee", 384, 905);
+  //   frontCtx.font = "500 38px Arial";
+  //   frontCtx.textAlign = "left";
+  //   frontCtx.fillText("Emp ID", 170, 1010);
+  //   frontCtx.fillText("Blood Group", 170, 1070);
+  //   frontCtx.textAlign = "center";
+  //   frontCtx.fillText(":", 415, 1010);
+  //   frontCtx.fillText(":", 415, 1070);
+  //   frontCtx.textAlign = "left";
+  //   frontCtx.fillText(empId || "N/A", 442, 1010);
+  //   frontCtx.fillText(bloodGroup, 442, 1070);
+
+  //   backCtx.fillStyle = "#1f4e79";
+  //   backCtx.textAlign = "left";
+  //   backCtx.font = "500 32px Arial";
+  //   backCtx.fillText(`Contact: ${contactNumber}`, 126, 286);
+  //   backCtx.fillText(`Emg Contact: ${emergencyContact}`, 126, 342);
+
+  //   backCtx.textAlign = "left";
+  //   backCtx.font = "500 36px Arial";
+  //   backCtx.font = "500 30px Arial";
+  //   backCtx.fillText("1.This ID Card is NonTransferable", 146, 560);
+  //   backCtx.fillText("2.It is mandatory to display the ID", 146, 602);
+  //   backCtx.fillText("card while on duty.", 146, 640);
+  //   backCtx.fillText("3.Loss of this ID Card should be", 146, 684);
+  //   backCtx.fillText("reported to the issuing authority", 146, 724);
+  //   backCtx.fillText("4.Duplicate ID Card would be", 146, 768);
+  //   backCtx.fillText("issued at a cost of Rs.200/-", 146, 808);
+
+  //   backCtx.textAlign = "left";
+  //   backCtx.font = "500 28px Arial";
+  //   backCtx.fillText("FD Business Service Private Limited", 126, 936);
+  //   backCtx.font = "500 24px Arial";
+  //   backCtx.fillText("Unit no 118,119,120,", 126, 980);
+  //   backCtx.fillText("Suncity Success Tower", 126, 1016);
+  //   backCtx.fillText("Golf Course Extn. Road", 126, 1052);
+  //   backCtx.fillText("Sector -65, Gurugram 122018", 126, 1088);
+
+  //   const combinedCanvas = document.createElement("canvas");
+  //   combinedCanvas.width = frontCard.canvas.width * 2 + 36;
+  //   combinedCanvas.height = frontCard.canvas.height;
+  //   const combinedCtx = combinedCanvas.getContext("2d");
+  //   if (!combinedCtx) {
+  //     toast.error("Unable to combine ID card sides");
+  //     return;
+  //   }
+  //   combinedCtx.fillStyle = "#ffffff";
+  //   combinedCtx.fillRect(0, 0, combinedCanvas.width, combinedCanvas.height);
+  //   combinedCtx.drawImage(frontCard.canvas, 0, 0);
+  //   combinedCtx.fillStyle = "#e2e8f0";
+  //   combinedCtx.fillRect(frontCard.canvas.width, 0, 36, combinedCanvas.height);
+  //   combinedCtx.drawImage(backCard.canvas, frontCard.canvas.width + 36, 0);
+
+  //   const safeName = String(employeeName || "employee").replace(/[^a-z0-9_-]+/gi, "_");
+  //   const link = document.createElement("a");
+  //   link.download = `${safeName}_id_card_front_back.png`;
+  //   link.href = combinedCanvas.toDataURL("image/png");
+  //   link.click();
+  // };
+
   const downloadEmployeeIdCard = async () => {
     const employeeName = formData.realName || selectedUser?.realName || selectedUser?.username || "Employee";
     const designation = formData.designation || selectedUser?.designation || "";
@@ -653,55 +843,91 @@ const ManageEmployee = () => {
     }
     const frontCtx = frontCard.ctx;
     const backCtx = backCard.ctx;
+
     const drawTemplate = (ctx) => {
       const w = 768;
       const h = 1280;
+
+      // Constants for waves
       const topBlueHeight = 150;
-      const topWaveY = 126;
-      const topWaveAmp = 20;
+      const topWaveY = 120;
+      const topWaveAmp = 15;
       const yellowThickness = 12;
+
       const bottomBlueHeight = 110;
-      const bottomWaveY = h - 114;
-      const bottomWaveAmp = 16;
+      const bottomWaveY = h - 110;
+      const bottomWaveAmp = 15;
+
+      // 1. White Background
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
+
+      // 2. Top Blue Wave Shape
       ctx.fillStyle = "#1f4e79";
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(w, 0);
-      ctx.lineTo(w, topBlueHeight - 6);
-      ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp, w * 0.47, topWaveY);
-      ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp, 0, topWaveY - 2);
+      ctx.lineTo(w, topWaveY);
+
+      const steps = 100;
+      for (let i = steps; i >= 0; i--) {
+        const x = (i / steps) * w;
+        const y = topWaveY + topWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8);
+        ctx.lineTo(x, y);
+      }
       ctx.closePath();
       ctx.fill();
+
+      // 3. Top Yellow Wave Shape
       ctx.fillStyle = "#f2cf00";
       ctx.beginPath();
-      ctx.moveTo(0, topWaveY - 2);
-      ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp, w * 0.47, topWaveY);
-      ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp, w, topWaveY - 2);
-      ctx.lineTo(w, topWaveY + yellowThickness - 2);
-      ctx.quadraticCurveTo(w * 0.74, topWaveY - topWaveAmp + yellowThickness, w * 0.47, topWaveY + yellowThickness);
-      ctx.quadraticCurveTo(w * 0.2, topWaveY + topWaveAmp + yellowThickness, 0, topWaveY + yellowThickness - 2);
+
+      for (let i = 0; i <= steps; i++) {
+        const x = (i / steps) * w;
+        const y = topWaveY + topWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      for (let i = steps; i >= 0; i--) {
+        const x = (i / steps) * w;
+        const y = topWaveY + topWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8) + yellowThickness;
+        ctx.lineTo(x, y);
+      }
       ctx.closePath();
       ctx.fill();
+
+      // 4. Bottom Blue Wave Shape
       ctx.fillStyle = "#1f4e79";
       ctx.beginPath();
       ctx.moveTo(0, h);
       ctx.lineTo(w, h);
-      ctx.lineTo(w, h - bottomBlueHeight + 8);
-      ctx.quadraticCurveTo(w * 0.75, bottomWaveY + bottomWaveAmp, w * 0.52, bottomWaveY + 2);
-      ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp, 0, bottomWaveY + 2);
+      ctx.lineTo(w, bottomWaveY);
+
+      for (let i = steps; i >= 0; i--) {
+        const x = (i / steps) * w;
+        const y = bottomWaveY + bottomWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8);
+        ctx.lineTo(x, y);
+      }
       ctx.closePath();
       ctx.fill();
+
+      // 5. Bottom Yellow Wave Shape
       ctx.fillStyle = "#f2cf00";
       ctx.beginPath();
-      ctx.moveTo(0, bottomWaveY + 2);
-      ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp, w * 0.5, bottomWaveY + 2);
-      ctx.quadraticCurveTo(w * 0.77, bottomWaveY + bottomWaveAmp, w, bottomWaveY + 2);
-      // Draw thickness upward
-      ctx.lineTo(w, bottomWaveY + 2 - yellowThickness);
-      ctx.quadraticCurveTo(w * 0.77, bottomWaveY + bottomWaveAmp - yellowThickness, w * 0.5, bottomWaveY + 2 - yellowThickness);
-      ctx.quadraticCurveTo(w * 0.23, bottomWaveY - bottomWaveAmp - yellowThickness, 0, bottomWaveY + 2 - yellowThickness);
+
+      for (let i = 0; i <= steps; i++) {
+        const x = (i / steps) * w;
+        const y = bottomWaveY + bottomWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8) - yellowThickness;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      for (let i = steps; i >= 0; i--) {
+        const x = (i / steps) * w;
+        const y = bottomWaveY + bottomWaveAmp * Math.sin((x / w) * Math.PI * 2 + Math.PI * 0.8);
+        ctx.lineTo(x, y);
+      }
       ctx.closePath();
       ctx.fill();
     };
@@ -709,21 +935,24 @@ const ManageEmployee = () => {
     drawTemplate(frontCtx);
     drawTemplate(backCtx);
 
+    // --- FRONT SIDE ---
+
+    // 1. Moved Logo Up (Y was 268, now 210)
     frontCtx.textAlign = "center";
     frontCtx.fillStyle = "#f2cf00";
-    frontCtx.fillRect(96, 268, 86, 64);
+    frontCtx.fillRect(96, 210, 86, 64);
     frontCtx.fillStyle = "#ffffff";
     frontCtx.font = "700 54px Arial";
-    frontCtx.fillText("FD", 139, 317);
+    frontCtx.fillText("FD", 139, 259);
     frontCtx.fillStyle = "#0f3f69";
     frontCtx.font = "700 66px Arial";
-    frontCtx.fillText("BUSINESS", 360, 318);
+    frontCtx.fillText("BUSINESS", 360, 260);
     frontCtx.fillStyle = "#f2cf00";
     frontCtx.font = "700 30px Arial";
-    frontCtx.fillText("Service Private Limited", 384, 366);
+    frontCtx.fillText("Service Private Limited", 384, 308);
 
     const photoX = 224;
-    const photoY = 468;
+    const photoY = 410;
     const photoSize = 308;
     frontCtx.strokeStyle = "#1f4e79";
     frontCtx.lineWidth = 5;
@@ -756,19 +985,21 @@ const ManageEmployee = () => {
     frontCtx.fillStyle = "#1f4e79";
     frontCtx.textAlign = "center";
     frontCtx.font = "500 54px Arial";
-    frontCtx.fillText(employeeName, 384, 840);
+    frontCtx.fillText(employeeName, 384, 790);
     frontCtx.font = "500 46px Arial";
-    frontCtx.fillText(designation || "Employee", 384, 905);
+    frontCtx.fillText(designation || "Employee", 384, 855);
     frontCtx.font = "500 38px Arial";
     frontCtx.textAlign = "left";
-    frontCtx.fillText("Emp ID", 170, 1010);
-    frontCtx.fillText("Blood Group", 170, 1070);
+    frontCtx.fillText("Emp ID", 170, 970);
+    frontCtx.fillText("Blood Group", 170, 1030);
     frontCtx.textAlign = "center";
-    frontCtx.fillText(":", 415, 1010);
-    frontCtx.fillText(":", 415, 1070);
+    frontCtx.fillText(":", 415, 970);
+    frontCtx.fillText(":", 415, 1030);
     frontCtx.textAlign = "left";
-    frontCtx.fillText(empId || "N/A", 442, 1010);
-    frontCtx.fillText(bloodGroup, 442, 1070);
+    frontCtx.fillText(empId || "N/A", 442, 970);
+    frontCtx.fillText(bloodGroup, 442, 1030);
+
+    // --- BACK SIDE ---
 
     backCtx.fillStyle = "#1f4e79";
     backCtx.textAlign = "left";
@@ -777,7 +1008,13 @@ const ManageEmployee = () => {
     backCtx.fillText(`Emg Contact: ${emergencyContact}`, 126, 342);
 
     backCtx.textAlign = "left";
-    backCtx.font = "500 36px Arial";
+    backCtx.font = "500 30px Arial";
+
+    // 2. Added "INSTRUCTIONS" in bold
+    backCtx.font = "bold 32px Arial";
+    backCtx.fillText("INSTRUCTIONS", 146, 500);
+
+    // Instructions shifted down slightly to accommodate the title
     backCtx.font = "500 30px Arial";
     backCtx.fillText("1.This ID Card is NonTransferable", 146, 560);
     backCtx.fillText("2.It is mandatory to display the ID", 146, 602);
@@ -788,8 +1025,10 @@ const ManageEmployee = () => {
     backCtx.fillText("issued at a cost of Rs.200/-", 146, 808);
 
     backCtx.textAlign = "left";
-    backCtx.font = "500 28px Arial";
+    // 3. Made Company Name bold at the back side
+    backCtx.font = "bold 28px Arial";
     backCtx.fillText("FD Business Service Private Limited", 126, 936);
+
     backCtx.font = "500 24px Arial";
     backCtx.fillText("Unit no 118,119,120,", 126, 980);
     backCtx.fillText("Suncity Success Tower", 126, 1016);
@@ -817,6 +1056,8 @@ const ManageEmployee = () => {
     link.href = combinedCanvas.toDataURL("image/png");
     link.click();
   };
+
+
 
   useEffect(() => {
     return () => {
@@ -846,7 +1087,7 @@ const ManageEmployee = () => {
       const asset = await dispatch(
         uploadEmployeeAsset({ file, assetType: isPhotoCategory ? "profile-photo" : "document" })
       ).unwrap();
-      
+
       setDocuments(prev => ({
         ...prev,
         [categoryId]: {
@@ -870,7 +1111,7 @@ const ManageEmployee = () => {
           profilePhotoPublicId: asset.publicId || "",
         }));
       }
-      
+
       toast.success(`${category.name} uploaded successfully`);
     } catch (err) {
       toast.error(err || `Failed to upload ${category.name}`);
@@ -934,10 +1175,10 @@ const ManageEmployee = () => {
         prev.map((u) =>
           String(u._id) === String(selectedUser._id)
             ? {
-                ...u,
-                policySignatures: signatures,
-                policyAgreement: result?.policyAgreement || u.policyAgreement,
-              }
+              ...u,
+              policySignatures: signatures,
+              policyAgreement: result?.policyAgreement || u.policyAgreement,
+            }
             : u
         )
       );
@@ -1018,13 +1259,13 @@ const ManageEmployee = () => {
           setIsSaving(false);
           return;
         }
-        
+
         if (formData.password !== formData.confirmPassword) {
           toast.error("Passwords do not match");
           setIsSaving(false);
           return;
         }
-        
+
         if (formData.password.length < 6) {
           toast.error("Password must be at least 6 characters long");
           setIsSaving(false);
@@ -1060,8 +1301,8 @@ const ManageEmployee = () => {
         formData.employmentType === "experienced" && !hasAllPreviousEmploymentDocs
           ? "Pending"
           : documentsArray.length > 0
-          ? "Yes"
-          : formData.docsStatus;
+            ? "Yes"
+            : formData.docsStatus;
 
       const updateData = {
         username: formData.username,
@@ -1270,16 +1511,16 @@ const ManageEmployee = () => {
         <TableContainer>
           <Table>
             <TableHead>
-                <TableRow sx={{ backgroundColor: "#fafcff" }}>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Employee</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>ID</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Designation</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Pseudo Name</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Shift</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: "#1e293b" }} align="center">Action</TableCell>
-                </TableRow>
+              <TableRow sx={{ backgroundColor: "#fafcff" }}>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Employee</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>ID</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Department</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Designation</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Pseudo Name</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Shift</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }}>Status</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: "#1e293b" }} align="center">Action</TableCell>
+              </TableRow>
             </TableHead>
             <TableBody>
               {localEmployees
@@ -1330,11 +1571,10 @@ const ManageEmployee = () => {
                     <TableCell>
                       <div className="flex gap-1.5">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                            user.isActive === false
-                              ? "bg-rose-50 text-rose-700"
-                              : "bg-emerald-50 text-emerald-700"
-                          }`}
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${user.isActive === false
+                            ? "bg-rose-50 text-rose-700"
+                            : "bg-emerald-50 text-emerald-700"
+                            }`}
                         >
                           {user.isActive === false ? "Inactive" : "Active"}
                         </span>
@@ -1460,11 +1700,10 @@ const ManageEmployee = () => {
               <button
                 key={section.id}
                 onClick={() => setActiveSection(section.id)}
-                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all whitespace-nowrap ${
-                  activeSection === section.id
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all whitespace-nowrap ${activeSection === section.id
+                  ? "bg-white text-blue-600 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  }`}
               >
                 {section.icon}
                 {section.label}
@@ -1518,38 +1757,37 @@ const ManageEmployee = () => {
             disabled={isSelectedUserInactive}
             className={`border-0 m-0 min-w-0 p-0 ${isSelectedUserInactive ? "pointer-events-none select-none opacity-70" : ""}`}
           >
-          {/* Basic Info Section */}
-          {activeSection === "basic" && (
-            <div className="p-6">
-              <div
-                className="mb-5 flex flex-wrap items-center gap-4 rounded-xl border p-4"
-                style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }}
-              >
-                <Avatar
-                  src={formData.profilePhotoUrl || ""}
-                  sx={{ width: 88, height: 88, bgcolor: "#dbeafe", color: "#1d4ed8", fontWeight: 700 }}
+            {/* Basic Info Section */}
+            {activeSection === "basic" && (
+              <div className="p-6">
+                <div
+                  className="mb-5 flex flex-wrap items-center gap-4 rounded-xl border p-4"
+                  style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }}
                 >
-                  {(formData.realName || formData.username || "U").charAt(0)}
-                </Avatar>
-                <div className="flex-1 min-w-[220px]">
-                  <p className="text-sm font-semibold text-slate-800">Employee Profile Photo</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      variant="contained"
-                      size="small"
-                      startIcon={<CameraAlt />}
-                      onClick={openCamera}
-                      disabled={uploadingProfilePhoto}
-                      sx={{ textTransform: "none", borderRadius: "10px" }}
-                    >
-                      Capture Photo
-                    </Button>
-                    {formData.profilePhotoUrl && (
+                  <Avatar
+                    src={formData.profilePhotoUrl || ""}
+                    sx={{ width: 88, height: 88, bgcolor: "#dbeafe", color: "#1d4ed8", fontWeight: 700 }}
+                  >
+                    {(formData.realName || formData.username || "U").charAt(0)}
+                  </Avatar>
+                  <div className="flex-1 min-w-[220px]">
+                    <p className="text-sm font-semibold text-slate-800">Employee Profile Photo</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
                       <Button
-                        variant="outlined"
+                        variant="contained"
                         size="small"
-                        onClick={() =>
-                          {
+                        startIcon={<CameraAlt />}
+                        onClick={openCamera}
+                        disabled={uploadingProfilePhoto}
+                        sx={{ textTransform: "none", borderRadius: "10px" }}
+                      >
+                        Capture Photo
+                      </Button>
+                      {formData.profilePhotoUrl && (
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          onClick={() => {
                             setFormData((prev) => ({
                               ...prev,
                               profilePhotoUrl: "",
@@ -1560,1201 +1798,75 @@ const ManageEmployee = () => {
                               photo: null,
                             }));
                           }
-                        }
-                        sx={{ textTransform: "none", borderRadius: "10px", borderColor: "#e2e8f0" }}
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Username</label>
-                  <TextField
-                    fullWidth
-                    name="username"
-                    value={formData.username}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        backgroundColor: "#fff",
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Employee ID</label>
-                  <TextField
-                    fullWidth
-                    name="empId"
-                    value={formData.empId}
-                    onChange={handleChange}
-                    size="small"
-                    placeholder="EMP001"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Real Name</label>
-                  <TextField
-                    fullWidth
-                    name="realName"
-                    value={formData.realName}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Pseudo Name</label>
-                  <TextField
-                    fullWidth
-                    name="pseudoName"
-                    value={formData.pseudoName}
-                    onChange={handleChange}
-                    size="small"
-                    placeholder="Optional"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Designation</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="designation"
-                    value={formData.designation}
-                    onChange={handleChange}
-                    size="small"
-                    SelectProps={{
-                      MenuProps: {
-                        PaperProps: {
-                          sx: { maxHeight: 260 },
-                        },
-                      },
-                    }}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="">Select designation</MenuItem>
-                    {DESIGNATION_OPTIONS.map((item) => (
-                      <MenuItem key={item} value={item}>
-                        {item}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Date of Joining</label>
-                  <StyledDatePicker
-                    value={formData.dateOfJoining}
-                    onChange={(val) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        dateOfJoining: val,
-                      }))
-                    }
-                    placeholder="Select joining date"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Office Location</label>
-                  <TextField
-                    fullWidth
-                    name="officeLocation"
-                    value={formData.officeLocation}
-                    onChange={handleChange}
-                    size="small"
-                    placeholder="Enter office location"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">DOB</label>
-                  <StyledDatePicker
-                    value={formData.dob}
-                    onChange={(val) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        dob: val,
-                      }))
-                    }
-                    placeholder="Select DOB"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Blood Group</label>
-                  <TextField
-                    fullWidth
-                    name="bloodGroup"
-                    value={formData.bloodGroup}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Contact Number</label>
-                  <TextField
-                    fullWidth
-                    name="contactNumber"
-                    value={formData.contactNumber}
-                    onChange={handleChange}
-                    size="small"
-                    placeholder="Enter contact number"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Personal Email ID</label>
-                  <TextField
-                    fullWidth
-                    name="personalEmailId"
-                    value={formData.personalEmailId}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Name</label>
-                  <TextField
-                    fullWidth
-                    name="emergencyContactName"
-                    value={formData.emergencyContactName}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Number</label>
-                  <TextField
-                    fullWidth
-                    name="emergencyContactNumber"
-                    value={formData.emergencyContactNumber}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Relation</label>
-                  <TextField
-                    fullWidth
-                    name="emergencyContactRelation"
-                    value={formData.emergencyContactRelation}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Permanent Address</label>
-                  <TextField
-                    fullWidth
-                    name="permanentAddress"
-                    value={formData.permanentAddress}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Current Address</label>
-                  <TextField
-                    fullWidth
-                    name="currentAddress"
-                    value={formData.currentAddress}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Pickup Location</label>
-                  <TextField
-                    fullWidth
-                    name="pickupLocation"
-                    value={formData.pickupLocation}
-                    onChange={handleChange}
-                    size="small"
-                    placeholder="Area / landmark for pickup"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeSection === "work" && (
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Department</label>
-                  <TextField
-                    fullWidth
-                    name="department"
-                    value={formData.department}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Account Status</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="isActive"
-                    value={formData.isActive ? "active" : "inactive"}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        isActive: e.target.value === "active",
-                      }))
-                    }
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="active">Active</MenuItem>
-                    <MenuItem value="inactive">Inactive</MenuItem>
-                  </TextField>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Reporting Manager</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="reportingManager"
-                    value={formData.reportingManager}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="">— None —</MenuItem>
-                    {reportingManagerOptions.map((manager) => (
-                      <MenuItem key={manager._id} value={manager._id}>
-                        {manager.pseudoName || manager.username}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Shift Timing</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="shiftLabel"
-                    value={formData.shiftLabel}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    {shiftOptions.map((shift) => (
-                      <MenuItem key={shift.value} value={shift.value}>
-                        {shift.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Transport Office</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="transportOffice"
-                    value={formData.transportOffice}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="No">Not Required</MenuItem>
-                    <MenuItem value="Yes">Required</MenuItem>
-                  </TextField>
-                </div>
-                {canManagePayroll && (
-                  <>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1.5">CTC</label>
-                      <TextField
-                        fullWidth
-                        name="ctc"
-                        value={formData.ctc}
-                        onChange={handleChange}
-                        size="small"
-                        type="number"
-                        placeholder="Enter CTC amount"
-                        inputProps={{ min: 0, step: "0.01" }}
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: "12px",
-                            "& fieldset": {
-                              borderColor: "#eaeaea",
-                            },
-                            "&:hover fieldset": {
-                              borderColor: "#cbd5e1",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                              borderWidth: "2px",
-                            },
-                          },
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1.5">In Hand</label>
-                      <TextField
-                        fullWidth
-                        name="inHandSalary"
-                        value={formData.inHandSalary}
-                        onChange={handleChange}
-                        size="small"
-                        type="number"
-                        placeholder="Enter in-hand salary"
-                        inputProps={{ min: 0, step: "0.01" }}
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: "12px",
-                            "& fieldset": {
-                              borderColor: "#eaeaea",
-                            },
-                            "&:hover fieldset": {
-                              borderColor: "#cbd5e1",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                              borderWidth: "2px",
-                            },
-                          },
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1.5">Transport Allowance</label>
-                      <TextField
-                        fullWidth
-                        name="transportAllowance"
-                        value={formData.transportAllowance}
-                        onChange={handleChange}
-                        size="small"
-                        type="number"
-                        placeholder="Enter transport allowance"
-                        inputProps={{ min: 0, step: "0.01" }}
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: "12px",
-                            "& fieldset": {
-                              borderColor: "#eaeaea",
-                            },
-                            "&:hover fieldset": {
-                              borderColor: "#cbd5e1",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                              borderWidth: "2px",
-                            },
-                          },
-                        }}
-                      />
-                    </div>
-                  </>
-                )}
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Candidate Type</label>
-                  <TextField
-                    select
-                    fullWidth
-                    name="employmentType"
-                    value={formData.employmentType}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="fresher">Fresher</MenuItem>
-                    <MenuItem value="experienced">Experienced</MenuItem>
-                  </TextField>
-                </div>
-              </div>
-              {/* Checkboxes in Row Layout */}
-              <div className="flex flex-wrap items-center gap-6 mt-5">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="isCoreTeam"
-                    checked={formData.isCoreTeam}
-                    onChange={handleChange}
-                    className="w-4 h-4 rounded   text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm font-medium text-slate-700"> Core Team Member</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="isTeamLeader"
-                    checked={formData.isTeamLeader}
-                    onChange={handleChange}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm font-medium text-slate-700"> Team Leader Eligible</span>
-                </label>
-              </div>
-            </div>
-          )}
-
-          {/* Documents Section */}
-          {activeSection === "documents" && (
-            <div className="p-6">
-              <div className="mb-6 rounded-xl border p-4" style={{ borderColor: "#eaeaea", backgroundColor: "#f0f9ff" }}>
-                {isSuperAdminUser && (
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3" style={{ borderColor: "#e2e8f0" }}>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
-                        {isHrDepartment(selectedUser || {}) ? "Global HR Window" : "HR Re-upload Window"}
-                      </span>
-                      <span
-                        className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-                          (isHrDepartment(selectedUser || {}) ? isHrGlobalOverrideActive : isHrOverrideActive)
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {(isHrDepartment(selectedUser || {}) ? isHrGlobalOverrideActive : isHrOverrideActive)
-                          ? formatRemaining(
-                              isHrDepartment(selectedUser || {})
-                                ? selectedUser?.hrGlobalDocumentOverrideUntil
-                                : selectedUser?.hrDocumentOverrideUntil
-                            )
-                          : "00:00"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="contained"
-                        size="small"
-                        disabled={grantingOverride}
-                        onClick={() => handleSetHrOverride(true)}
-                        sx={{ textTransform: "none", borderRadius: "10px" }}
-                      >
-                        Allow 30m
-                      </Button>
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        disabled={grantingOverride}
-                        onClick={() => handleSetHrOverride(false)}
-                        sx={{ textTransform: "none", borderRadius: "10px", borderColor: "#e2e8f0" }}
-                      >
-                        Revoke
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                <p className="text-sm font-semibold text-cyan-900">Policy Documents (Consent Required)</p>
-                <p className="mt-1 text-xs text-cyan-700">
-                  Static company policies for every employee. Employee signs from dashboard, HR can co-sign from here.
-                </p>
-
-                <div className="mt-3 space-y-2">
-                  {policyDocuments.length === 0 && (
-                    <p className="text-xs text-slate-500">No policy documents assigned.</p>
-                  )}
-                  {policyDocuments.map((doc, idx) => {
-                    const employeeSigned = Boolean(doc?.signatureStatus?.employee?.signed);
-                    const hrSigned = Boolean(doc?.signatureStatus?.hr?.signed);
-                    const employeeSignUrl = doc?.signatureStatus?.employee?.signatureUrl || "";
-                    const hrSignUrl = doc?.signatureStatus?.hr?.signatureUrl || "";
-                    const signedPdfUrl = doc?.signatureStatus?.signedPdfUrl || "";
-                    const policyPreviewUrl = signedPdfUrl || doc.url;
-                    return (
-                      <div
-                        key={`${doc.url}-${idx}`}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2"
-                        style={{ borderColor: "#eaeaea" }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPreviewDoc({
-                              name: doc.name || `Policy ${idx + 1}`,
-                              url: policyPreviewUrl,
-                            })
                           }
-                          className="max-w-[50%] truncate text-left text-sm font-medium text-cyan-700 hover:underline"
+                          sx={{ textTransform: "none", borderRadius: "10px", borderColor: "#e2e8f0" }}
                         >
-                          {doc.name || `Policy ${idx + 1}`}
-                        </button>
-                        <div className="flex items-center gap-2">
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${employeeSigned ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                            Employee {employeeSigned ? "Signed" : "Pending"}
-                          </span>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${hrSigned ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                            HR {hrSigned ? "Signed" : "Pending"}
-                          </span>
-                          {employeeSigned && hrSigned && signedPdfUrl && (
-                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                              Signed PDF Ready
-                            </span>
-                          )}
-                          {employeeSignUrl && (
-                            <Button
-                              variant="text"
-                              size="small"
-                              onClick={() => setPreviewDoc({ name: `Employee Signature - ${doc.name}`, url: employeeSignUrl })}
-                              sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
-                            >
-                              See Emp Sign
-                            </Button>
-                          )}
-                          {hrSignUrl && (
-                            <Button
-                              variant="text"
-                              size="small"
-                              onClick={() => setPreviewDoc({ name: `HR Signature - ${doc.name}`, url: hrSignUrl })}
-                              sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
-                            >
-                              See HR Sign
-                            </Button>
-                          )}
-                          {(employeeSigned || hrSigned) && policyPreviewUrl && (
-                            <Button
-                              variant="text"
-                              size="small"
-                              onClick={() => setPreviewDoc({ name: `Signed Policy - ${doc.name}`, url: policyPreviewUrl })}
-                              sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
-                            >
-                              See Signed PDF
-                            </Button>
-                          )}
-                          {policyPreviewUrl && (
-                            <Button
-                              component="a"
-                              href={policyPreviewUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              variant="text"
-                              size="small"
-                              sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
-                            >
-                              Download PDF
-                            </Button>
-                          )}
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            onClick={() => {
-                              setHrSignModal({ open: true, doc, party: "employee" });
-                              setHrSignatureDataUrl("");
-                              setHrSignatureHasStroke(false);
-                            }}
-                            sx={{ 
-                              textTransform: "none", 
-                              borderRadius: "10px", 
-                              minWidth: "104px",
-                              borderColor: "#eaeaea",
-                              "&:hover": { borderColor: "#cbd5e1" }
-                            }}
-                          >
-                            {employeeSigned ? "Edit Emp Sign" : "Emp Sign"}
-                          </Button>
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            onClick={() => {
-                              setHrSignModal({ open: true, doc, party: "hr" });
-                              setHrSignatureDataUrl("");
-                              setHrSignatureHasStroke(false);
-                            }}
-                            sx={{ 
-                              textTransform: "none", 
-                              borderRadius: "10px", 
-                              minWidth: "88px",
-                              borderColor: "#eaeaea",
-                              "&:hover": { borderColor: "#cbd5e1" }
-                            }}
-                          >
-                            {hrSigned ? "Edit HR Sign" : "HR Sign"}
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="mb-6 p-4 rounded-xl" style={{ backgroundColor: "#eff6ff", border: "1px solid #eaeaea" }}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-blue-900">Document Upload Status</span>
-                  <span className="text-xs text-blue-700">
-                    {Object.values(documents).filter((doc) => doc !== null && (!isFresher || !isPreviousEmploymentDoc(doc?.name || ""))).length} / {totalVisibleDocs} Uploaded
-                  </span>
-                </div>
-                <LinearProgress 
-                  variant="determinate" 
-                  value={
-                    totalVisibleDocs > 0
-                      ? (Object.values(documents).filter((doc) => doc !== null && (!isFresher || !isPreviousEmploymentDoc(doc?.name || ""))).length / totalVisibleDocs) * 100
-                      : 0
-                  }
-                  sx={{ height: 6, borderRadius: 3, backgroundColor: "#bfdbfe", "& .MuiLinearProgress-bar": { backgroundColor: "#3b82f6" } }}
-                />
-              </div>
-
-              {isFresher && (
-                <div className="mb-6 rounded-xl border p-3" style={{ borderColor: "#eaeaea", backgroundColor: "#f8fafc" }}>
-                  <p className="text-xs font-medium text-slate-700">
-                    Previous Employment documents are disabled for fresher candidates.
-                  </p>
-                </div>
-              )}
-
-              {/* Document Categories */}
-              {visibleDocCategories.map(([category, docs]) => (
-                <div key={category} className="mb-8">
-                  <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                    <FolderOpen sx={{ fontSize: 18, color: "#3b82f6" }} />
-                    {category}
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {docs.map((doc) => {
-                      const uploadedDoc = documents[doc.id];
-                      const isUploading = uploadStates[doc.id];
-                      const requiredForEmployee = getDocRequired(doc);
-                      const lockedForHr = isDocLockedForHr(uploadedDoc);
-                      
-                      return (
-                        <div
-                          key={doc.id}
-                          className={`p-4 rounded-xl border transition-all ${
-                            uploadedDoc
-                              ? "border-green-200 bg-green-50/30"
-                              : requiredForEmployee
-                              ? "border-amber-200 bg-amber-50/30"
-                              : "border-slate-200 bg-white"
-                          }`}
-                          style={{ borderColor: uploadedDoc ? "#86efac" : requiredForEmployee ? "#fed7aa" : "#eaeaea" }}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-start gap-3 flex-1">
-                              <div className={`p-2 rounded-lg ${
-                                uploadedDoc
-                                  ? "bg-green-100"
-                                  : requiredForEmployee
-                                  ? "bg-amber-100"
-                                  : "bg-slate-100"
-                              }`}>
-                                {doc.icon}
-                              </div>
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                  <p className="text-sm font-medium text-slate-900">{doc.name}</p>
-                                  {requiredForEmployee && (
-                                    <span className="text-xs text-red-500">*</span>
-                                  )}
-                                </div>
-                                <p className="text-xs text-slate-500 mt-1">
-                                  {getDocumentStatusText(uploadedDoc, requiredForEmployee)}
-                                </p>
-                                {uploadedDoc && (
-                                  <div className="mt-2">
-                                    <p className="text-xs text-slate-500 truncate">
-                                      {uploadedDoc.fileName}
-                                    </p>
-                                    <p className="text-[11px] text-slate-500 mt-0.5">
-                                      IP: {uploadedDoc.uploadedIp || "N/A"}
-                                    </p>
-                                    <p className="text-[11px] text-slate-500">
-                                      Uploaded: {uploadedDoc.uploadedAt ? new Date(uploadedDoc.uploadedAt).toLocaleString() : "N/A"}
-                                    </p>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {uploadedDoc && (
-                                <>
-                                  <Tooltip title="Preview">
-                                    <IconButton
-                                      size="small"
-                                      onClick={() => setPreviewDoc(uploadedDoc)}
-                                      sx={{ color: "#3b82f6" }}
-                                    >
-                                      <RemoveRedEye sx={{ fontSize: 18 }} />
-                                    </IconButton>
-                                  </Tooltip>
-                                  <Tooltip title="Remove">
-                                    <IconButton
-                                      size="small"
-                                      onClick={() => removeDocument(doc.id)}
-                                      disabled={lockedForHr}
-                                      sx={{ color: "#ef4444" }}
-                                    >
-                                      <Delete sx={{ fontSize: 18 }} />
-                                    </IconButton>
-                                  </Tooltip>
-                                </>
-                              )}
-                              <Button
-                                variant={uploadedDoc ? "outlined" : "contained"}
-                                size="small"
-                                onClick={() => handleFileSelect(doc.id)}
-                                disabled={isUploading || lockedForHr}
-                                startIcon={isUploading ? <CircularProgress size={16} /> : <Upload />}
-                                sx={{
-                                  textTransform: "none",
-                                  borderRadius: "10px",
-                                  fontSize: "0.75rem",
-                                  borderColor: "#eaeaea",
-                                  ...(uploadedDoc && {
-                                    borderColor: "#cbd5e1",
-                                    color: "#475569",
-                                    "&:hover": { borderColor: "#94a3b8" }
-                                  })
-                                }}
-                              >
-                                {isUploading ? "Uploading..." : lockedForHr ? "Locked" : uploadedDoc ? "Replace" : "Upload"}
-                              </Button>
-                              <input
-                                id={`file-input-${doc.id}`}
-                                type="file"
-                                style={{ display: "none" }}
-                                onChange={(e) => {
-                                  if (e.target.files?.[0]) {
-                                    uploadDocument(doc.id, e.target.files[0]);
-                                    e.target.value = "";
-                                  }
-                                }}
-                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                          Remove
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-
-          {/* Security Section */}
-          {activeSection === "security" && (
-            <div className="p-6">
-              <div className="rounded-xl p-4 mb-6" style={{ backgroundColor: "#fffbeb", border: "1px solid #eaeaea" }}>
-                <div className="flex items-start gap-2">
-                  <Security sx={{ fontSize: 18, color: "#f59e0b" }} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <p className="text-sm font-medium text-amber-800">Password Change</p>
-                    <p className="text-xs text-amber-700 mt-0.5">
-                      Leave fields blank to keep current password unchanged
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">New Password</label>
-                  <TextField
-                    fullWidth
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    value={formData.password}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton onClick={togglePasswordVisibility} edge="end" size="small">
-                            {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">Confirm Password</label>
-                  <TextField
-                    fullWidth
-                    name="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    size="small"
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        "& fieldset": {
-                          borderColor: "#eaeaea",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "#cbd5e1",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "#3b82f6",
-                          borderWidth: "2px",
-                        },
-                      },
-                    }}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton onClick={toggleConfirmPasswordVisibility} edge="end" size="small">
-                            {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </div>
-                
-                {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                  <Alert severity="error" sx={{ borderRadius: "12px" }}>
-                    Passwords do not match
-                  </Alert>
-                )}
-                {formData.password && formData.password.length < 6 && (
-                  <Alert severity="warning" sx={{ borderRadius: "12px" }}>
-                    Password must be at least 6 characters long
-                  </Alert>
-                )}
-              </div>
-            </div>
-          )}
-
-          {activeSection === "account" && (
-            <div className="p-6">
-              <div className="rounded-xl p-4 mb-6" style={{ backgroundColor: "#f0f9ff", border: "1px solid #eaeaea" }}>
-                <div className="flex items-start gap-2">
-                  <CreditCard sx={{ fontSize: 18, color: "#0284c7" }} />
-                  <div>
-                    <p className="text-sm font-medium text-sky-900">Account Details</p>
-                    <p className="text-xs text-sky-700 mt-0.5">
-                      PAN, Aadhaar, UAN and bank details linked to this employee.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {ACCOUNT_DETAIL_FIELDS.map((field) => (
-                  <div key={field.name}>
-                    <label className="block text-xs font-medium text-slate-500 mb-1.5">{field.label}</label>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Username</label>
                     <TextField
                       fullWidth
-                      name={field.name}
-                      value={formData.accountDetails?.[field.name] || ""}
-                      onChange={handleAccountDetailsChange}
+                      name="username"
+                      value={formData.username}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          backgroundColor: "#fff",
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Employee ID</label>
+                    <TextField
+                      fullWidth
+                      name="empId"
+                      value={formData.empId}
+                      onChange={handleChange}
+                      size="small"
+                      placeholder="EMP001"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Real Name</label>
+                    <TextField
+                      fullWidth
+                      name="realName"
+                      value={formData.realName}
+                      onChange={handleChange}
                       size="small"
                       sx={{
                         "& .MuiOutlinedInput-root": {
@@ -2773,10 +1885,1133 @@ const ManageEmployee = () => {
                       }}
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Pseudo Name</label>
+                    <TextField
+                      fullWidth
+                      name="pseudoName"
+                      value={formData.pseudoName}
+                      onChange={handleChange}
+                      size="small"
+                      placeholder="Optional"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Designation</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="designation"
+                      value={formData.designation}
+                      onChange={handleChange}
+                      size="small"
+                      SelectProps={{
+                        MenuProps: {
+                          PaperProps: {
+                            sx: { maxHeight: 260 },
+                          },
+                        },
+                      }}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem value="">Select designation</MenuItem>
+                      {DESIGNATION_OPTIONS.map((item) => (
+                        <MenuItem key={item} value={item}>
+                          {item}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Date of Joining</label>
+                    <StyledDatePicker
+                      value={formData.dateOfJoining}
+                      onChange={(val) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          dateOfJoining: val,
+                        }))
+                      }
+                      placeholder="Select joining date"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Office Location</label>
+                    <TextField
+                      fullWidth
+                      name="officeLocation"
+                      value={formData.officeLocation}
+                      onChange={handleChange}
+                      size="small"
+                      placeholder="Enter office location"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">DOB</label>
+                    <StyledDatePicker
+                      value={formData.dob}
+                      onChange={(val) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          dob: val,
+                        }))
+                      }
+                      placeholder="Select DOB"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Blood Group</label>
+                    <TextField
+                      fullWidth
+                      name="bloodGroup"
+                      value={formData.bloodGroup}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Contact Number</label>
+                    <TextField
+                      fullWidth
+                      name="contactNumber"
+                      value={formData.contactNumber}
+                      onChange={handleChange}
+                      size="small"
+                      placeholder="Enter contact number"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Personal Email ID</label>
+                    <TextField
+                      fullWidth
+                      name="personalEmailId"
+                      value={formData.personalEmailId}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Name</label>
+                    <TextField
+                      fullWidth
+                      name="emergencyContactName"
+                      value={formData.emergencyContactName}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Number</label>
+                    <TextField
+                      fullWidth
+                      name="emergencyContactNumber"
+                      value={formData.emergencyContactNumber}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Emergency Contact Relation</label>
+                    <TextField
+                      fullWidth
+                      name="emergencyContactRelation"
+                      value={formData.emergencyContactRelation}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Permanent Address</label>
+                    <TextField
+                      fullWidth
+                      name="permanentAddress"
+                      value={formData.permanentAddress}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Current Address</label>
+                    <TextField
+                      fullWidth
+                      name="currentAddress"
+                      value={formData.currentAddress}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Pickup Location</label>
+                    <TextField
+                      fullWidth
+                      name="pickupLocation"
+                      value={formData.pickupLocation}
+                      onChange={handleChange}
+                      size="small"
+                      placeholder="Area / landmark for pickup"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeSection === "work" && (
+              <div className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Department</label>
+                    <TextField
+                      fullWidth
+                      name="department"
+                      value={formData.department}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Account Status</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="isActive"
+                      value={formData.isActive ? "active" : "inactive"}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          isActive: e.target.value === "active",
+                        }))
+                      }
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem value="active">Active</MenuItem>
+                      <MenuItem value="inactive">Inactive</MenuItem>
+                    </TextField>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Reporting Manager</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="reportingManager"
+                      value={formData.reportingManager}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem value="">— None —</MenuItem>
+                      {reportingManagerOptions.map((manager) => (
+                        <MenuItem key={manager._id} value={manager._id}>
+                          {manager.pseudoName || manager.username}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Shift Timing</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="shiftLabel"
+                      value={formData.shiftLabel}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      {shiftOptions.map((shift) => (
+                        <MenuItem key={shift.value} value={shift.value}>
+                          {shift.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Transport Office</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="transportOffice"
+                      value={formData.transportOffice}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem value="No">Not Required</MenuItem>
+                      <MenuItem value="Yes">Required</MenuItem>
+                    </TextField>
+                  </div>
+                  {canManagePayroll && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1.5">CTC</label>
+                        <TextField
+                          fullWidth
+                          name="ctc"
+                          value={formData.ctc}
+                          onChange={handleChange}
+                          size="small"
+                          type="number"
+                          placeholder="Enter CTC amount"
+                          inputProps={{ min: 0, step: "0.01" }}
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: "12px",
+                              "& fieldset": {
+                                borderColor: "#eaeaea",
+                              },
+                              "&:hover fieldset": {
+                                borderColor: "#cbd5e1",
+                              },
+                              "&.Mui-focused fieldset": {
+                                borderColor: "#3b82f6",
+                                borderWidth: "2px",
+                              },
+                            },
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1.5">In Hand</label>
+                        <TextField
+                          fullWidth
+                          name="inHandSalary"
+                          value={formData.inHandSalary}
+                          onChange={handleChange}
+                          size="small"
+                          type="number"
+                          placeholder="Enter in-hand salary"
+                          inputProps={{ min: 0, step: "0.01" }}
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: "12px",
+                              "& fieldset": {
+                                borderColor: "#eaeaea",
+                              },
+                              "&:hover fieldset": {
+                                borderColor: "#cbd5e1",
+                              },
+                              "&.Mui-focused fieldset": {
+                                borderColor: "#3b82f6",
+                                borderWidth: "2px",
+                              },
+                            },
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1.5">Transport Allowance</label>
+                        <TextField
+                          fullWidth
+                          name="transportAllowance"
+                          value={formData.transportAllowance}
+                          onChange={handleChange}
+                          size="small"
+                          type="number"
+                          placeholder="Enter transport allowance"
+                          inputProps={{ min: 0, step: "0.01" }}
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: "12px",
+                              "& fieldset": {
+                                borderColor: "#eaeaea",
+                              },
+                              "&:hover fieldset": {
+                                borderColor: "#cbd5e1",
+                              },
+                              "&.Mui-focused fieldset": {
+                                borderColor: "#3b82f6",
+                                borderWidth: "2px",
+                              },
+                            },
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Candidate Type</label>
+                    <TextField
+                      select
+                      fullWidth
+                      name="employmentType"
+                      value={formData.employmentType}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                    >
+                      <MenuItem value="fresher">Fresher</MenuItem>
+                      <MenuItem value="experienced">Experienced</MenuItem>
+                    </TextField>
+                  </div>
+                </div>
+                {/* Checkboxes in Row Layout */}
+                <div className="flex flex-wrap items-center gap-6 mt-5">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="isCoreTeam"
+                      checked={formData.isCoreTeam}
+                      onChange={handleChange}
+                      className="w-4 h-4 rounded   text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-medium text-slate-700"> Core Team Member</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="isTeamLeader"
+                      checked={formData.isTeamLeader}
+                      onChange={handleChange}
+                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-medium text-slate-700"> Team Leader Eligible</span>
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* Documents Section */}
+            {activeSection === "documents" && (
+              <div className="p-6">
+                <div className="mb-6 rounded-xl border p-4" style={{ borderColor: "#eaeaea", backgroundColor: "#f0f9ff" }}>
+                  {isSuperAdminUser && (
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3" style={{ borderColor: "#e2e8f0" }}>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                          {isHrDepartment(selectedUser || {}) ? "Global HR Window" : "HR Re-upload Window"}
+                        </span>
+                        <span
+                          className={`rounded-lg px-2 py-1 text-xs font-semibold ${(isHrDepartment(selectedUser || {}) ? isHrGlobalOverrideActive : isHrOverrideActive)
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-slate-100 text-slate-600"
+                            }`}
+                        >
+                          {(isHrDepartment(selectedUser || {}) ? isHrGlobalOverrideActive : isHrOverrideActive)
+                            ? formatRemaining(
+                              isHrDepartment(selectedUser || {})
+                                ? selectedUser?.hrGlobalDocumentOverrideUntil
+                                : selectedUser?.hrDocumentOverrideUntil
+                            )
+                            : "00:00"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="contained"
+                          size="small"
+                          disabled={grantingOverride}
+                          onClick={() => handleSetHrOverride(true)}
+                          sx={{ textTransform: "none", borderRadius: "10px" }}
+                        >
+                          Allow 30m
+                        </Button>
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          disabled={grantingOverride}
+                          onClick={() => handleSetHrOverride(false)}
+                          sx={{ textTransform: "none", borderRadius: "10px", borderColor: "#e2e8f0" }}
+                        >
+                          Revoke
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-sm font-semibold text-cyan-900">Policy Documents (Consent Required)</p>
+                  <p className="mt-1 text-xs text-cyan-700">
+                    Static company policies for every employee. Employee signs from dashboard, HR can co-sign from here.
+                  </p>
+
+                  <div className="mt-3 space-y-2">
+                    {policyDocuments.length === 0 && (
+                      <p className="text-xs text-slate-500">No policy documents assigned.</p>
+                    )}
+                    {policyDocuments.map((doc, idx) => {
+                      const employeeSigned = Boolean(doc?.signatureStatus?.employee?.signed);
+                      const hrSigned = Boolean(doc?.signatureStatus?.hr?.signed);
+                      const employeeSignUrl = doc?.signatureStatus?.employee?.signatureUrl || "";
+                      const hrSignUrl = doc?.signatureStatus?.hr?.signatureUrl || "";
+                      const signedPdfUrl = doc?.signatureStatus?.signedPdfUrl || "";
+                      const policyPreviewUrl = signedPdfUrl || doc.url;
+                      return (
+                        <div
+                          key={`${doc.url}-${idx}`}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2"
+                          style={{ borderColor: "#eaeaea" }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewDoc({
+                                name: doc.name || `Policy ${idx + 1}`,
+                                url: policyPreviewUrl,
+                              })
+                            }
+                            className="max-w-[50%] truncate text-left text-sm font-medium text-cyan-700 hover:underline"
+                          >
+                            {doc.name || `Policy ${idx + 1}`}
+                          </button>
+                          <div className="flex items-center gap-2">
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${employeeSigned ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                              Employee {employeeSigned ? "Signed" : "Pending"}
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${hrSigned ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                              HR {hrSigned ? "Signed" : "Pending"}
+                            </span>
+                            {employeeSigned && hrSigned && signedPdfUrl && (
+                              <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                Signed PDF Ready
+                              </span>
+                            )}
+                            {employeeSignUrl && (
+                              <Button
+                                variant="text"
+                                size="small"
+                                onClick={() => setPreviewDoc({ name: `Employee Signature - ${doc.name}`, url: employeeSignUrl })}
+                                sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
+                              >
+                                See Emp Sign
+                              </Button>
+                            )}
+                            {hrSignUrl && (
+                              <Button
+                                variant="text"
+                                size="small"
+                                onClick={() => setPreviewDoc({ name: `HR Signature - ${doc.name}`, url: hrSignUrl })}
+                                sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
+                              >
+                                See HR Sign
+                              </Button>
+                            )}
+                            {(employeeSigned || hrSigned) && policyPreviewUrl && (
+                              <Button
+                                variant="text"
+                                size="small"
+                                onClick={() => setPreviewDoc({ name: `Signed Policy - ${doc.name}`, url: policyPreviewUrl })}
+                                sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
+                              >
+                                See Signed PDF
+                              </Button>
+                            )}
+                            {policyPreviewUrl && (
+                              <Button
+                                component="a"
+                                href={policyPreviewUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                variant="text"
+                                size="small"
+                                sx={{ textTransform: "none", minWidth: "auto", fontSize: "0.7rem" }}
+                              >
+                                Download PDF
+                              </Button>
+                            )}
+                            <Button
+                              variant="outlined"
+                              size="small"
+                              onClick={() => {
+                                setHrSignModal({ open: true, doc, party: "employee" });
+                                setHrSignatureDataUrl("");
+                                setHrSignatureHasStroke(false);
+                              }}
+                              sx={{
+                                textTransform: "none",
+                                borderRadius: "10px",
+                                minWidth: "104px",
+                                borderColor: "#eaeaea",
+                                "&:hover": { borderColor: "#cbd5e1" }
+                              }}
+                            >
+                              {employeeSigned ? "Edit Emp Sign" : "Emp Sign"}
+                            </Button>
+                            <Button
+                              variant="outlined"
+                              size="small"
+                              onClick={() => {
+                                setHrSignModal({ open: true, doc, party: "hr" });
+                                setHrSignatureDataUrl("");
+                                setHrSignatureHasStroke(false);
+                              }}
+                              sx={{
+                                textTransform: "none",
+                                borderRadius: "10px",
+                                minWidth: "88px",
+                                borderColor: "#eaeaea",
+                                "&:hover": { borderColor: "#cbd5e1" }
+                              }}
+                            >
+                              {hrSigned ? "Edit HR Sign" : "HR Sign"}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="mb-6 p-4 rounded-xl" style={{ backgroundColor: "#eff6ff", border: "1px solid #eaeaea" }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-blue-900">Document Upload Status</span>
+                    <span className="text-xs text-blue-700">
+                      {Object.values(documents).filter((doc) => doc !== null && (!isFresher || !isPreviousEmploymentDoc(doc?.name || ""))).length} / {totalVisibleDocs} Uploaded
+                    </span>
+                  </div>
+                  <LinearProgress
+                    variant="determinate"
+                    value={
+                      totalVisibleDocs > 0
+                        ? (Object.values(documents).filter((doc) => doc !== null && (!isFresher || !isPreviousEmploymentDoc(doc?.name || ""))).length / totalVisibleDocs) * 100
+                        : 0
+                    }
+                    sx={{ height: 6, borderRadius: 3, backgroundColor: "#bfdbfe", "& .MuiLinearProgress-bar": { backgroundColor: "#3b82f6" } }}
+                  />
+                </div>
+
+                {isFresher && (
+                  <div className="mb-6 rounded-xl border p-3" style={{ borderColor: "#eaeaea", backgroundColor: "#f8fafc" }}>
+                    <p className="text-xs font-medium text-slate-700">
+                      Previous Employment documents are disabled for fresher candidates.
+                    </p>
+                  </div>
+                )}
+
+                {/* Document Categories */}
+                {visibleDocCategories.map(([category, docs]) => (
+                  <div key={category} className="mb-8">
+                    <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                      <FolderOpen sx={{ fontSize: 18, color: "#3b82f6" }} />
+                      {category}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {docs.map((doc) => {
+                        const uploadedDoc = documents[doc.id];
+                        const isUploading = uploadStates[doc.id];
+                        const requiredForEmployee = getDocRequired(doc);
+                        const lockedForHr = isDocLockedForHr(uploadedDoc);
+
+                        return (
+                          <div
+                            key={doc.id}
+                            className={`p-4 rounded-xl border transition-all ${uploadedDoc
+                              ? "border-green-200 bg-green-50/30"
+                              : requiredForEmployee
+                                ? "border-amber-200 bg-amber-50/30"
+                                : "border-slate-200 bg-white"
+                              }`}
+                            style={{ borderColor: uploadedDoc ? "#86efac" : requiredForEmployee ? "#fed7aa" : "#eaeaea" }}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-start gap-3 flex-1">
+                                <div className={`p-2 rounded-lg ${uploadedDoc
+                                  ? "bg-green-100"
+                                  : requiredForEmployee
+                                    ? "bg-amber-100"
+                                    : "bg-slate-100"
+                                  }`}>
+                                  {doc.icon}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <p className="text-sm font-medium text-slate-900">{doc.name}</p>
+                                    {requiredForEmployee && (
+                                      <span className="text-xs text-red-500">*</span>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-slate-500 mt-1">
+                                    {getDocumentStatusText(uploadedDoc, requiredForEmployee)}
+                                  </p>
+                                  {uploadedDoc && (
+                                    <div className="mt-2">
+                                      <p className="text-xs text-slate-500 truncate">
+                                        {uploadedDoc.fileName}
+                                      </p>
+                                      <p className="text-[11px] text-slate-500 mt-0.5">
+                                        IP: {uploadedDoc.uploadedIp || "N/A"}
+                                      </p>
+                                      <p className="text-[11px] text-slate-500">
+                                        Uploaded: {uploadedDoc.uploadedAt ? new Date(uploadedDoc.uploadedAt).toLocaleString() : "N/A"}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                {uploadedDoc && (
+                                  <>
+                                    <Tooltip title="Preview">
+                                      <IconButton
+                                        size="small"
+                                        onClick={() => setPreviewDoc(uploadedDoc)}
+                                        sx={{ color: "#3b82f6" }}
+                                      >
+                                        <RemoveRedEye sx={{ fontSize: 18 }} />
+                                      </IconButton>
+                                    </Tooltip>
+                                    <Tooltip title="Remove">
+                                      <IconButton
+                                        size="small"
+                                        onClick={() => removeDocument(doc.id)}
+                                        disabled={lockedForHr}
+                                        sx={{ color: "#ef4444" }}
+                                      >
+                                        <Delete sx={{ fontSize: 18 }} />
+                                      </IconButton>
+                                    </Tooltip>
+                                  </>
+                                )}
+                                <Button
+                                  variant={uploadedDoc ? "outlined" : "contained"}
+                                  size="small"
+                                  onClick={() => handleFileSelect(doc.id)}
+                                  disabled={isUploading || lockedForHr}
+                                  startIcon={isUploading ? <CircularProgress size={16} /> : <Upload />}
+                                  sx={{
+                                    textTransform: "none",
+                                    borderRadius: "10px",
+                                    fontSize: "0.75rem",
+                                    borderColor: "#eaeaea",
+                                    ...(uploadedDoc && {
+                                      borderColor: "#cbd5e1",
+                                      color: "#475569",
+                                      "&:hover": { borderColor: "#94a3b8" }
+                                    })
+                                  }}
+                                >
+                                  {isUploading ? "Uploading..." : lockedForHr ? "Locked" : uploadedDoc ? "Replace" : "Upload"}
+                                </Button>
+                                <input
+                                  id={`file-input-${doc.id}`}
+                                  type="file"
+                                  style={{ display: "none" }}
+                                  onChange={(e) => {
+                                    if (e.target.files?.[0]) {
+                                      uploadDocument(doc.id, e.target.files[0]);
+                                      e.target.value = "";
+                                    }
+                                  }}
+                                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+
+            {/* Security Section */}
+            {activeSection === "security" && (
+              <div className="p-6">
+                <div className="rounded-xl p-4 mb-6" style={{ backgroundColor: "#fffbeb", border: "1px solid #eaeaea" }}>
+                  <div className="flex items-start gap-2">
+                    <Security sx={{ fontSize: 18, color: "#f59e0b" }} />
+                    <div>
+                      <p className="text-sm font-medium text-amber-800">Password Change</p>
+                      <p className="text-xs text-amber-700 mt-0.5">
+                        Leave fields blank to keep current password unchanged
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">New Password</label>
+                    <TextField
+                      fullWidth
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      value={formData.password}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={togglePasswordVisibility} edge="end" size="small">
+                              {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Confirm Password</label>
+                    <TextField
+                      fullWidth
+                      name="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      size="small"
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: "12px",
+                          "& fieldset": {
+                            borderColor: "#eaeaea",
+                          },
+                          "&:hover fieldset": {
+                            borderColor: "#cbd5e1",
+                          },
+                          "&.Mui-focused fieldset": {
+                            borderColor: "#3b82f6",
+                            borderWidth: "2px",
+                          },
+                        },
+                      }}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={toggleConfirmPasswordVisibility} edge="end" size="small">
+                              {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </div>
+
+                  {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                    <Alert severity="error" sx={{ borderRadius: "12px" }}>
+                      Passwords do not match
+                    </Alert>
+                  )}
+                  {formData.password && formData.password.length < 6 && (
+                    <Alert severity="warning" sx={{ borderRadius: "12px" }}>
+                      Password must be at least 6 characters long
+                    </Alert>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeSection === "account" && (
+              <div className="p-6">
+                <div className="rounded-xl p-4 mb-6" style={{ backgroundColor: "#f0f9ff", border: "1px solid #eaeaea" }}>
+                  <div className="flex items-start gap-2">
+                    <CreditCard sx={{ fontSize: 18, color: "#0284c7" }} />
+                    <div>
+                      <p className="text-sm font-medium text-sky-900">Account Details</p>
+                      <p className="text-xs text-sky-700 mt-0.5">
+                        PAN, Aadhaar, UAN and bank details linked to this employee.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {ACCOUNT_DETAIL_FIELDS.map((field) => (
+                    <div key={field.name}>
+                      <label className="block text-xs font-medium text-slate-500 mb-1.5">{field.label}</label>
+                      <TextField
+                        fullWidth
+                        name={field.name}
+                        value={formData.accountDetails?.[field.name] || ""}
+                        onChange={handleAccountDetailsChange}
+                        size="small"
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: "12px",
+                            "& fieldset": {
+                              borderColor: "#eaeaea",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#cbd5e1",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#3b82f6",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </fieldset>
         </DialogContent>
 
@@ -2955,8 +3190,8 @@ const ManageEmployee = () => {
             {savingHrSignature
               ? "Saving..."
               : hrSignModal.party === "employee"
-              ? "Save Employee Sign"
-              : "Sign as HR"}
+                ? "Save Employee Sign"
+                : "Sign as HR"}
           </Button>
         </DialogActions>
       </Dialog>

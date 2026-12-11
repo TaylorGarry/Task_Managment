@@ -50,6 +50,7 @@ export const getRoleType = (userLike = {}) => {
 
   if (accountType === "superadmin") return "superAdmin";
   if (accountType === "floorstatus") return "floorStatus";
+  if (accountType === "vendor") return "vendor";
   if (accountType === "supervisor") return "supervisor";
   if (accountType === "agent") return "agent";
 
@@ -92,6 +93,10 @@ export const toStorageAccountType = (requestedRole = "", isTeamLeader = false) =
 
   if (normalized === "floorstatus" || normalized === "floor status") {
     return { accountType: "floorStatus", isTeamLeader: false, roleType: "floorStatus" };
+  }
+
+  if (normalized === "vendor") {
+    return { accountType: "vendor", isTeamLeader: false, roleType: "vendor" };
   }
 
   if (normalized === "supervisor") {
