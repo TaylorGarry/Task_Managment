@@ -1536,11 +1536,11 @@ export const getVendorIdCardEmployees = async (req, res) => {
     }
 
     const employees = await User.find({
-      accountType: { $in: SUPER_ADMIN_VISIBLE_ROLES.filter((role) => role !== "superAdmin") },
+      accountType: { $nin: ["vendor", "superAdmin", "superadmin", "floorStatus", "floorstatus"] },
       isActive: { $ne: false },
       employmentStatus: { $ne: "Exited" },
     })
-      .select("realName username empId department designation bloodGroup contactNumber emergencyContactNumber profilePhotoUrl")
+      .select("realName username empId department officeLocation designation bloodGroup contactNumber emergencyContactNumber profilePhotoUrl")
       .sort({ realName: 1, username: 1 })
       .lean();
 

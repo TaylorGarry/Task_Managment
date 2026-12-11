@@ -1,6 +1,7 @@
 export const generateEmployeeIdCardSides = async (employee = {}) => {
   const employeeName = employee.realName || employee.username || 'Employee';
   const designation = employee.designation || '';
+  const department = employee.department || '';
   const empId = employee.empId || '';
   const bloodGroup = employee.bloodGroup || 'N/A';
   const contactNumber = employee.contactNumber || 'N/A';
@@ -166,16 +167,18 @@ const createCardCanvas = () => {
     frontCtx.fillText(employeeName, 384, 790);
     frontCtx.font = "500 46px Arial";
     frontCtx.fillText(designation || "Employee", 384, 855);
+    frontCtx.font = "500 36px Arial";
+    frontCtx.fillText(department, 384, 908);
     frontCtx.font = "500 38px Arial";
     frontCtx.textAlign = "left";
-    frontCtx.fillText("Emp ID", 170, 970);
-    frontCtx.fillText("Blood Group", 170, 1030);
+    frontCtx.fillText("Emp ID", 170, 1000);
+    frontCtx.fillText("Blood Group", 170, 1060);
     frontCtx.textAlign = "center";
-    frontCtx.fillText(":", 415, 970);
-    frontCtx.fillText(":", 415, 1030);
+    frontCtx.fillText(":", 415, 1000);
+    frontCtx.fillText(":", 415, 1060);
     frontCtx.textAlign = "left";
-    frontCtx.fillText(empId || "N/A", 442, 970);
-    frontCtx.fillText(bloodGroup, 442, 1030);
+    frontCtx.fillText(empId || "N/A", 442, 1000);
+    frontCtx.fillText(bloodGroup, 442, 1060);
 
     // --- BACK SIDE ---
 
