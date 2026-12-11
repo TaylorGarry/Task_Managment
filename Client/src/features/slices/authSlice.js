@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { getRoleType, normalizeDepartment } from "../../utils/roleAccess.js";
 
-// const API_URL = "http://localhost:4000/api/v1";
+// export const API_URL = "http://localhost:4000/api/v1";
 // const API_URL = "https://crm-taskmanagement-api-7eos5.ondigitalocean.app/api/v1";
 const API_URL = import.meta.env.VITE_API_URL || "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
 const EMPLOYEE_SEARCH_THROTTLE_MS = 1200;
@@ -201,10 +201,10 @@ export const fetchEmployeeDashboardSummary = createAsyncThunk(
       const res = await axios.get(`${API_URL}/employee/dashboard-summary`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       console.log("📊 Dashboard API Response:", res.data);
       console.log("🎂 Birthdays in response:", res.data?.birthdays);
-      
+
       return res.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(
@@ -345,7 +345,7 @@ export const updateUserByAdmin = createAsyncThunk(
       if (!token) throw new Error("No admin token found");
 
       const dataToSend = { ...updateData };
-      
+
       if (dataToSend.password && !dataToSend.confirmPassword) {
         dataToSend.confirmPassword = dataToSend.password;
       }
@@ -455,7 +455,7 @@ const authSlice = createSlice({
     message: null,
     reportingManagers: [],
     employeeDashboardSummary: null,
-    
+
     passwordResetSuccess: false,
     passwordResetMessage: null,
   },
@@ -466,7 +466,7 @@ const authSlice = createSlice({
       state.passwordResetMessage = null;
       state.error = null;
     },
-    
+
     clearMessages: (state) => {
       state.error = null;
       state.message = null;
@@ -572,13 +572,13 @@ const authSlice = createSlice({
       .addCase(fetchEmployeeDashboardSummary.fulfilled, (state, action) => {
         // STORE COMPLETE RESPONSE WITH BIRTHDAYS
         state.employeeDashboardSummary = action.payload;
-        
+
         console.log("✅ Stored employeeDashboardSummary:", state.employeeDashboardSummary);
         console.log("✅ Stored birthdays:", state.employeeDashboardSummary?.birthdays);
-        
+
         const profile = action.payload?.profile || {};
         const birthdays = action.payload?.birthdays || {};
-        
+
         if (state.user) {
           const nextUser = {
             ...state.user,
@@ -685,19 +685,19 @@ const authSlice = createSlice({
       })
       .addCase(updateUserByAdmin.fulfilled, (state, action) => {
         state.loading = false;
-        
+
         const { user, passwordReset, message } = action.payload;
-        
+
         const index = state.employees.findIndex(
           (u) => u._id === user._id
         );
         if (index !== -1) state.employees[index] = user;
-        
+
         if (passwordReset) {
           state.passwordResetSuccess = true;
           state.passwordResetMessage = message;
         }
-        
+
         state.message = message;
       })
       .addCase(updateUserByAdmin.rejected, (state, action) => {
@@ -716,13 +716,13 @@ const authSlice = createSlice({
         state.loading = false;
         state.passwordResetSuccess = true;
         state.passwordResetMessage = action.payload.message;
-        
+
         const { user } = action.payload;
         const index = state.employees.findIndex(
           (u) => u._id === user._id
         );
         if (index !== -1) state.employees[index] = user;
-        
+
         state.message = action.payload.message;
       })
       .addCase(resetUserPassword.rejected, (state, action) => {

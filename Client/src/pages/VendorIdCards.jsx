@@ -3,13 +3,10 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 import { Download, Search, RefreshCw, LogOut } from "lucide-react";
-import { logoutUser } from "../features/slices/authSlice.js";
+import { API_URL, logoutUser } from "../features/slices/authSlice.js";
 import { generateEmployeeIdCardSides } from "../utils/idCardGenerator.js";
 import { createStoredZip } from "../utils/zipStore.js";
 import { getRoleType } from "../utils/roleAccess.js";
-
-// const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
-const API_URL = import.meta.env.VITE_API_URL || "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
 
 const safeFilePart = (value) => String(value || "employee").trim().replace(/[^a-z0-9_-]+/gi, "_");
 
@@ -48,6 +45,7 @@ const VendorIdCards = () => {
   const [employees, setEmployees] = useState([]);
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("All");
+  const [location, setLocation] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [working, setWorking] = useState("");
@@ -77,9 +75,11 @@ const VendorIdCards = () => {
     return employees.filter((employee) => {
       const matchesQuery = !normalizedQuery || [employee.realName, employee.username, employee.empId]
         .some((value) => String(value || "").toLowerCase().includes(normalizedQuery));
-      return matchesQuery && (department === "All" || employee.department === department);
+      const normalizedLocation = String(employee.officeLocation || "").trim().toLowerCase();
+      const matchesLocation = location === "All" || normalizedLocation.includes(location.toLowerCase());
+      return matchesQuery && (department === "All" || employee.department === department) && matchesLocation;
     });
-  }, [employees, query, department]);
+  }, [employees, query, department, location]);
 
   if (!user) return <Navigate to="/login" replace />;
   if (getRoleType(user) !== "vendor") return <Navigate to="/dashboard" replace />;
@@ -119,7 +119,7 @@ const VendorIdCards = () => {
         files.push({ name: imageName(employee, format), data: await image.arrayBuffer() });
       }
       const archive = createStoredZip(files);
-      downloadBlob(archive, `employee_id_cards_${format}.zip`);
+      downloadBlob(archive, `employee_id_cards_${safeFilePart(location)}_${format}.zip`);
     } catch (downloadError) {
       setError(downloadError?.message || "Could not prepare the employee cards");
     } finally {
@@ -151,6 +151,11 @@ const VendorIdCards = () => {
             <select value={department} onChange={(event) => setDepartment(event.target.value)} className="rounded-lg border border-slate-200 px-3 py-2">
               {departments.map((value) => <option key={value}>{value}</option>)}
             </select>
+            <select aria-label="Filter by office location" value={location} onChange={(event) => setLocation(event.target.value)} className="rounded-lg border border-slate-200 px-3 py-2">
+              <option value="All">All locations</option>
+              <option value="SUNCITY">SUNCITY</option>
+              <option value="Udyog Vihar">Udyog Vihar</option>
+            </select>
             <button onClick={loadEmployees} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm"><RefreshCw size={16} /> Refresh</button>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
@@ -172,13 +177,14 @@ const VendorIdCards = () => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr><th className="px-5 py-3">Employee</th><th className="px-5 py-3">Department</th><th className="px-5 py-3">Complete ID Card</th></tr>
+                <tr><th className="px-5 py-3">Employee</th><th className="px-5 py-3">Department</th><th className="px-5 py-3">Location</th><th className="px-5 py-3">Complete ID Card</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredEmployees.map((employee) => (
                   <tr key={employee._id}>
                     <td className="px-5 py-4"><div className="font-semibold text-slate-800">{employee.realName || employee.username}</div><div className="text-xs text-slate-500">{employee.empId || "No employee ID"}</div></td>
                     <td className="px-5 py-4 text-slate-600">{employee.department || "—"}</td>
+                    <td className="px-5 py-4 text-slate-600">{employee.officeLocation || "—"}</td>
                     <td className="px-5 py-4">
                       <div className="flex gap-2">
                         {["png", "jpg"].map((format) => {
@@ -189,8 +195,8 @@ const VendorIdCards = () => {
                     </td>
                   </tr>
                 ))}
-                {!loading && !filteredEmployees.length && <tr><td colSpan="3" className="px-5 py-12 text-center text-slate-500">No employees found.</td></tr>}
-                {loading && <tr><td colSpan="3" className="px-5 py-12 text-center text-slate-500">Loading employee cards…</td></tr>}
+                {!loading && !filteredEmployees.length && <tr><td colSpan="4" className="px-5 py-12 text-center text-slate-500">No employees found.</td></tr>}
+                {loading && <tr><td colSpan="4" className="px-5 py-12 text-center text-slate-500">Loading employee cards…</td></tr>}
               </tbody>
             </table>
           </div>

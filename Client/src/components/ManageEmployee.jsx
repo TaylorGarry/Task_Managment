@@ -821,6 +821,7 @@ const ManageEmployee = () => {
   const downloadEmployeeIdCard = async () => {
     const employeeName = formData.realName || selectedUser?.realName || selectedUser?.username || "Employee";
     const designation = formData.designation || selectedUser?.designation || "";
+    const department = formData.department || selectedUser?.department || "";
     const empId = formData.empId || selectedUser?.empId || "";
     const bloodGroup = formData.bloodGroup || selectedUser?.bloodGroup || "N/A";
     const contactNumber = formData.contactNumber || selectedUser?.contactNumber || "N/A";
@@ -988,16 +989,18 @@ const ManageEmployee = () => {
     frontCtx.fillText(employeeName, 384, 790);
     frontCtx.font = "500 46px Arial";
     frontCtx.fillText(designation || "Employee", 384, 855);
+    frontCtx.font = "500 36px Arial";
+    frontCtx.fillText(department, 384, 908);
     frontCtx.font = "500 38px Arial";
     frontCtx.textAlign = "left";
-    frontCtx.fillText("Emp ID", 170, 970);
-    frontCtx.fillText("Blood Group", 170, 1030);
+    frontCtx.fillText("Emp ID", 170, 1000);
+    frontCtx.fillText("Blood Group", 170, 1060);
     frontCtx.textAlign = "center";
-    frontCtx.fillText(":", 415, 970);
-    frontCtx.fillText(":", 415, 1030);
+    frontCtx.fillText(":", 415, 1000);
+    frontCtx.fillText(":", 415, 1060);
     frontCtx.textAlign = "left";
-    frontCtx.fillText(empId || "N/A", 442, 970);
-    frontCtx.fillText(bloodGroup, 442, 1030);
+    frontCtx.fillText(empId || "N/A", 442, 1000);
+    frontCtx.fillText(bloodGroup, 442, 1060);
 
     // --- BACK SIDE ---
 
