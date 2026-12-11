@@ -5,6 +5,7 @@ import http from "http";
 import { Server } from "socket.io";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/auth.routes.js";
 import taskRoutes from "./routes/task.routes.js";
@@ -30,9 +31,12 @@ import ticketRoutes from "./routes/ticket.routes.js";
 import salarySlipRoutes from "./routes/salarySlip.routes.js";
 import employeeOnboardingPublic from "./routes/employeeOnboarding.public.routes.js";
 import publicEmployeeDetailsRoutes from "./routes/publicEmployeeDetails.routes.js";
+
+import onboardingPublicRoutes from "./routes/onboarding.public.routes.js";
 dotenv.config();
 const app = express();
-
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const uploadsDir = path.join(process.cwd(), 'uploads', 'temp');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -144,6 +148,12 @@ const publicRoutes = [
   "/policies",
   "/storage/onboarding",
   "/storage/offerLetters",
+
+  "/api/v1/onboarding/application/verify",
+  "/api/v1/onboarding/application/upload-asset",
+  "/api/v1/onboarding/application/submit",
+
+  "/assets",
 ];
 
 
@@ -363,11 +373,15 @@ io.on("connection", (socket) => {
 // Public onboarding routes — no auth, no IP restriction (already whitelisted above)
 app.use("/api/v1", employeeOnboardingPublic);
 
+// New
+app.use("/api/v1", onboardingPublicRoutes);
+
 // Static file serving
 app.use("/policies", express.static(path.resolve("assets/policies")));
 app.use("/storage/onboarding", express.static(path.resolve("storage/onboarding")));
 app.use("/storage/offerLetters", express.static(path.resolve("storage", "offerLetters")));
 
+app.use("/assets", express.static(path.join(__dirname, "assets")));
 // ============= ROUTES REGISTRATION =============
 app.use("/api/v1", authRoutes);
 app.use("/api/public/employee-details", publicEmployeeDetailsRoutes);

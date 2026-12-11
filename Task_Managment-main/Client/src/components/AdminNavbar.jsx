@@ -691,9 +691,9 @@ import { ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 import { socket } from "../socket.js";
 
- const API_URL = "http://localhost:4000/api/v1";
+//  const API_URL = "http://localhost:4000/api/v1";
 // const API_URL = "https://crm-taskmanagement-api-7e5os.ondigitalocean.app/api/v1";
-//const API_URL = "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
+const API_URL = "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
 
 const AdminNavbar = ({ showOutlet = true }) => {
   const { user } = useSelector((state) => state.auth);

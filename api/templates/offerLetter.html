@@ -10,94 +10,161 @@
         }
 
         body {
-            font-family: "Times New Roman", Georgia, serif;
-            font-size: 11.5pt;
-            line-height: 1.55;
-            color: #111;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #000;
             margin: 0;
-            padding: 22mm 18mm;
+            padding: 0;
+            background: #fff;
         }
 
+        /* Container for each page */
+        .page {
+            position: relative;
+            width: 100%;
+            min-height: 297mm;
+            overflow: hidden;
+            /* Watermark applied directly to the page background */
+            background-image: url('http://localhost:4000/assets/logo.jpeg');
+            background-repeat: no-repeat;
+            background-position: center 40%;
+            background-size: 450px;
+        }
+
+        /* Fade effect for the watermark */
+        .page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.92);
+            z-index: 1;
+        }
+
+        /* --- NEW WAVY BORDER CSS --- */
+        .top-borders {
+            position: relative;
+            width: 100%;
+            height: 45px;
+            z-index: 10;
+        }
+
+        .top-borders::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background-color: #f4c115; /* Yellow */
+            border-bottom-right-radius: 40px;
+            z-index: 2;
+        }
+
+        .top-borders::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 35%;
+            width: 65%;
+            height: 70%;
+            background-color: #0b3a5a; /* Dark Blue */
+            border-bottom-left-radius: 30px;
+            z-index: 1;
+        }
+        /* --------------------------- */
+
+        /* Content Wrapper (Padding goes here) */
+        .content-wrapper {
+            padding: 10px 50px; /* Padding from left and right */
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid #0a4a8a;
-            padding-bottom: 8px;
-            margin-bottom: 22px;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #2763c4;
+            padding-bottom: 20px;
+            margin-top: 20px;
         }
 
-        .header .brand {
-            font-size: 20pt;
-            font-weight: bold;
-            color: #0a4a8a;
-            letter-spacing: 0.5px;
+        .header-left img {
+            height: 65px;
+            object-fit: contain;
         }
 
-        .header .brand small {
-            display: block;
-            font-size: 9pt;
-            font-weight: normal;
-            color: #555;
-            letter-spacing: 1.5px;
-            margin-top: 2px;
-        }
-
-        .header .contact {
-            text-align: right;
-            font-size: 8.5pt;
-            color: #333;
-            line-height: 1.35;
-        }
-
-        h1.title {
-            font-size: 14pt;
-            text-align: center;
-            margin: 10px 0 4px;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-        }
-
-        .meta {
+        .header-right {
+            font-family: Arial, sans-serif;
             font-size: 9.5pt;
-            color: #555;
+            color: #333;
+            line-height: 1.4;
+            text-align: left;
+            border-left: 2px solid #060505;
+            padding-left: 15px;
+        }
+
+        .header-right strong {
+            color: #000;
+        }
+
+        /* Titles */
+        .title-section {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 35px;
         }
 
-        p {
-            margin: 6px 0;
-            text-align: justify;
-        }
-
-        ol.terms {
-            padding-left: 20px;
-            margin: 8px 0;
-        }
-
-        ol.terms li {
-            margin: 5px 0;
-        }
-
-        ol.terms b {
-            color: #0a4a8a;
-        }
-
-        .signature {
-            margin-top: 36px;
-            font-size: 10.5pt;
-        }
-
-        .signature .name {
-            margin-top: 30px;
+        .title-section h1 {
+            font-size: 14pt;
+            margin: 0 0 4px 0;
             font-weight: bold;
+        }
+
+        .title-section h2 {
+            font-size: 12pt;
+            margin: 0;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        /* Body Content */
+        p {
+            margin: 15px 0;
+            text-align: justify; /* Justified text like a formal letter */
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background-color: #fef08a;
+            padding: 2px 4px;
+            display: inline-block;
+        }
+
+        /* Signatures */
+        .signature-section {
+            margin-top: 60px;
+        }
+
+        .stamp-img {
+            width: 130px;
+            margin-top: 5px;
+            margin-bottom: -5px;
         }
 
         .acceptance {
-            margin-top: 26px;
-            padding: 12px;
-            border: 1px dashed #888;
-            font-size: 9.5pt;
+            margin-top: 50px;
+            font-size: 10pt;
+        }
+
+        .acceptance p {
+            text-align: left; /* Keep signature area left aligned */
+            margin: 10px 0;
         }
 
         .acceptance .line {
@@ -109,71 +176,99 @@
 </head>
 
 <body>
-    <div class="header">
-        <div class="brand">FD BUSINESS SERVICE<small>PVT. LTD.</small></div>
-        <div class="contact">
-            Phone: +91-9220190744<br />
-            Email: info@fdbs.in<br />
-            118–119–120 Suncity Success Tower<br />
-            Gurgaon 122005
+
+    <!-- ================= PAGE 1 ================= -->
+    <div class="page">
+        <!-- New Curved Top Border -->
+        <div class="top-borders"></div>
+
+        <div class="content-wrapper">
+            <div class="header">
+                <div class="header-left">
+                    <img src="http://localhost:4000/assets/logo.jpeg" alt="FD Business Logo" />
+                </div>
+                <div class="header-right">
+                    <strong>Phone :</strong> +91-9220190744<br />
+                    <strong>Email :</strong> info@fdbs.in<br />
+                    <strong>ADD :</strong> 118-119-120 Suncity Success<br />
+                    Tower gurgaon 122005
+                </div>
+            </div>
+
+            <div class="title-section">
+                <h1>Letter Of Intent</h1>
+                <h2>Private and Confidential</h2>
+            </div>
+
+            <p><b>Dear {{ realName }},</b></p>
+
+            <p><b>Congratulations,</b> This is in reference to the discussion you had with us. We are pleased to offer
+                you the position of <b>{{ designation }}</b> at FD business Service Private. Limited. Your date of joining
+                will be <b>{{ dateOfJoining }}</b>.
+            </p>
+
+            <p>As agreed, you are being offered an annual CTC of <b>{{ ctc }}</b>. Your employment will be confirmed upon
+                successful completion of a three-month probation period, subject to your performance includes the
+                statutory benefits provided by the company.</p>
+
+            <p><span class="highlight">The standard working hours are 6 PM- 3 AM with 5 days working. However, it may be
+                    subject to change based on business needs and requirements.</span></p>
+
+            <p>You have to report to the <b>Gurugram</b> office on the aforementioned date by <b>6 PM</b>, at <b>FD
+                    Business Service Private Limited</b> to complete the joining formalities. A detailed appointment letter will
+                be issued to you after your joining. You need to send the acceptance and acknowledgement of this letter of
+                offer and resignation document from your current organization within 3 days, falling which the offer
+                shall stand cancelled and revoked automatically without any further notice.</p>
+
+            <p>Onboarding will be subject to verification of the authenticity of your documents. If the background
+                verification reveals any false or forged documents, the Company reserves the right to terminate your
+                employment immediately and initiate appropriate legal action and your appointment will be terminated
+                with immediate effect.</p>
+
+            <p>We believe you will make a very important contribution in fulfilling Company's mission and wish you a
+                successful and rewarding career with us.</p>
         </div>
     </div>
 
-    <h1 class="title">Offer of Employment</h1>
-    <div class="meta">Ref: {{offerRef}} &nbsp;|&nbsp; Date: {{letterDate}} {{empId}}</div>
+    <!-- Force Page Break -->
+    <div style="page-break-before: always;"></div>
 
-    <p>Dear <b>{{realName}}</b>,</p>
+    <!-- ================= PAGE 2 ================= -->
+    <div class="page">
+        <!-- New Curved Top Border -->
+        <div class="top-borders"></div>
 
-    <p>We are pleased to offer you the position of <b>{{designation}}</b> with FD Business Service Private Limited
-        ({{department}}). After careful consideration of your skills and experience, we believe you will make a
-        significant contribution to our organization.</p>
+        <div class="content-wrapper">
+            <div class="header">
+                <div class="header-left">
+                    <img src="http://localhost:4000/assets/logo.jpeg" alt="FD Business Logo" />
+                </div>
+                <div class="header-right">
+                    <strong>Phone :</strong> +91-9220190744<br />
+                    <strong>Email :</strong> info@fdbs.in<br />
+                    <strong>ADD :</strong> 118-119-120 Suncity Success<br />
+                    Tower gurgaon 122005
+                </div>
+            </div>
 
-    <p>The terms and conditions of your employment are as follows:</p>
+            <div class="signature-section" style="margin-top: 50px;">
+                <p>Yours Sincerely,</p>
+                <img src="http://localhost:4000/assets/stamp.jpeg" class="stamp-img" alt="Stamp" />
+                <p><b>FD Business Service Private Limited</b></p>
+            </div>
 
-    <ol class="terms">
-        <li><b>Position and Reporting</b> — You will be appointed as {{designation}}.</li>
-        <li><b>Commencement of Employment</b> — Your employment with the company will commence on {{dateOfJoining}}.
-        </li>
-        <li><b>Place of Work</b> — Your primary place of work will be FD Business Service Private Limited at
-            {{officeLocation}}. You may be required to travel or work from other locations as necessary.</li>
-        <li><b>Remuneration</b> — You will receive a salary of {{ctc}} CTC per year, payable in accordance with the
-            company's payroll policies and subject to applicable taxes and deductions.</li>
-        <li><b>Probationary Period</b> — You will be on probation for 3 (Three) months from your date of joining. During
-            this time, your performance and conduct will be reviewed. Upon satisfactory completion of the probation,
-            your employment will be confirmed in writing.</li>
-        <li><b>Working Hours</b> — Your normal working hours will be 9 hours, 5.5 days per week. You may be required to
-            work additional hours depending on business needs.</li>
-        <li><b>Leave Entitlement</b> — You will be entitled to 18 paid leaves annually as per company policy.</li>
-        <li><b>Benefits</b> — You will be eligible for benefits in accordance with company policy, including provident
-            fund, etc.</li>
-        <li><b>Termination</b> — Either party may terminate this employment by providing 30 days written notice or
-            salary in lieu thereof, as per company FNF policy.</li>
-        <li><b>Confidentiality</b> — You shall maintain strict confidentiality regarding all company information and
-            trade secrets during and after your employment.</li>
-        <li><b>Code of Conduct and Policies</b> — You are required to adhere to all company policies, rules, and
-            regulations as may be in force from time to time.</li>
-    </ol>
-
-    <p>Please sign and return a copy of this letter as a token of your acceptance of the above terms and conditions. You
-        may also e-sign your acceptance via the secure link sent to your email.</p>
-
-    <p>We look forward to welcoming you to FD Business Service Pvt. Ltd. and wish you every success in your new role.
-    </p>
-
-    <div class="acceptance">
-        <b>Acceptance</b><br /><br />
-        I, <span class="line">&nbsp;</span>, hereby accept the above offer on the terms stated.<br /><br />
-        Signature: <span class="line">&nbsp;</span><br /><br />
-        Date: <span class="line">&nbsp;</span>
+            <div class="acceptance" style="margin-top: 50px;">
+                <p><b>Acceptance Certificate:</b></p>
+                <p>I hereby accept employment on the terms and conditions mentioned in the above letter.</p>
+                <div style="margin-top: 15px;">
+                    <p>Signature: <span class="line">&nbsp;</span></p>
+                    <p>Name: <span class="line">&nbsp;</span></p>
+                    <p>Date: <span class="line">&nbsp;</span></p>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="signature">
-        Warm Regards,<br />
-        <div class="name">Mehak Chhabra</div>
-        Manager – Human Resource<br />
-        FD Business Service Pvt Ltd<br />
-        E-mail: hr@fdbs.in &nbsp;|&nbsp; M: 7400340800
-    </div>
 </body>
 
 </html>
