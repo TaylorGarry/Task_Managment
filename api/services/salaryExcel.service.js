@@ -215,12 +215,6 @@ export const importSalaryExcel = async ({
     headerRowIndex,
     headers,
   } = parsedExcel;
-  console.log(
-    `[SalarySlip] Import started: ${fileName}, rows=${rows.length}, month=${month}, year=${year}, ` +
-    `employeeIdHeader=${employeeIdHeader || "NOT_FOUND"}, ` +
-    `pseudoNameHeader=${pseudoNameHeader || "NOT_FOUND"}, ` +
-    `employeeNameHeader=${employeeNameHeader || "NOT_FOUND"}, headerRow=${headerRowIndex + 1}`
-  );
 
   // Create batch
   const batch = await SalaryBatch.create({
@@ -351,7 +345,6 @@ export const importSalaryExcel = async ({
   batch.remarks = failedRecords.slice(0, 10).map((item) => `${item.employee || "Unknown"}: ${item.reason}`).join("; ");
 
   await batch.save();
-  console.log(`[SalarySlip] Import finished: success=${successRows}, failed=${failedRows}`);
 
   return {
     success: true,

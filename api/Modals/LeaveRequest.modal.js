@@ -166,6 +166,10 @@ const leaveRequestSchema = new mongoose.Schema(
 );
 
 leaveRequestSchema.index({ userId: 1, startDate: 1, endDate: 1, status: 1 });
+leaveRequestSchema.index({ status: 1, createdAt: -1, _id: -1 });
+leaveRequestSchema.index({ userId: 1, status: 1, createdAt: -1, _id: -1 });
+leaveRequestSchema.index({ createdAt: -1, _id: -1 });
+leaveRequestSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 
 // ✅ FIX: Check if model already exists before creating
 const LeaveRequest = mongoose.models.LeaveRequest || mongoose.model("LeaveRequest", leaveRequestSchema);

@@ -3,16 +3,6 @@ import { generateSalarySlipPdf } from './salaryPdf.service.js';
 
 // Configure email transporter with better error handling
 const createTransporter = () => {
-  // Log configuration (without exposing full password)
-  console.log('SMTP Configuration:', {
-    host: process.env.HR_SMTP_HOST,
-    port: process.env.HR_SMTP_PORT,
-    secure: process.env.HR_SMTP_SECURE === 'true',
-    user: process.env.HR_SMTP_USER,
-    from: process.env.HR_FROM_EMAIL,
-    // Don't log full password
-    hasPassword: !!process.env.HR_SMTP_PASS
-  });
 
   return nodemailer.createTransport({
     host: process.env.HR_SMTP_HOST,
@@ -22,9 +12,8 @@ const createTransporter = () => {
       user: process.env.HR_SMTP_USER,
       pass: process.env.HR_SMTP_PASS,
     },
-    // Add these options for better compatibility
     tls: {
-      rejectUnauthorized: false // Only for testing - remove in production
+      rejectUnauthorized: false  
     },
     connectionTimeout: 30000,
     greetingTimeout: 30000,
@@ -38,7 +27,6 @@ export const verifyEmailConfig = async () => {
   try {
     const transporter = createTransporter();
     await transporter.verify();
-    console.log('✅ Email configuration verified successfully');
     return true;
   } catch (error) {
     console.error('❌ Email configuration verification failed:', error.message);
@@ -143,7 +131,6 @@ export const sendSalarySlipEmail = async (record, user, pdfBuffer) => {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const info = await transporter.sendMail(mailOptions);
-        console.log(`✅ Email sent successfully (attempt ${attempt}):`, info.messageId);
         return { 
           success: true, 
           messageId: info.messageId,
@@ -163,7 +150,6 @@ export const sendSalarySlipEmail = async (record, user, pdfBuffer) => {
         // Wait before retrying (exponential backoff)
         if (attempt < 3) {
           const waitTime = attempt * 2000;
-          console.log(`Waiting ${waitTime}ms before retry...`);
           await new Promise(resolve => setTimeout(resolve, waitTime));
         }
       }
@@ -258,11 +244,8 @@ export const sendBulkSalarySlipsEmail = async (records, usersMap) => {
     
     // Add a small delay between batches
     if (batches.length > 1) {
-      console.log(`Batch complete. Sent: ${totalSent}, Failed: ${totalFailed}. Waiting before next batch...`);
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
   }
-
-  console.log(`✅ Bulk sending completed. Success: ${results.success.length}, Failed: ${results.failed.length}`);
   return results;
 };

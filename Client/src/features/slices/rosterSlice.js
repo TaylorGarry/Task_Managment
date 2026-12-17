@@ -110,32 +110,27 @@ const clearAllRosterCaches = () => {
     cache.employeesForUpdates.timestampByKey = {};
     cache.employeesForUpdates.order = [];
 
-    console.log("All roster caches cleared");
 };
 const clearBulkEditCache = (rosterId = null) => {
     if (rosterId && cache.bulkEditRoster.rosterId === rosterId) {
         cache.bulkEditRoster.data = null;
         cache.bulkEditRoster.timestamp = null;
         cache.bulkEditRoster.rosterId = null;
-        console.log(`Bulk edit cache cleared for roster: ${rosterId}`);
     } else if (!rosterId) {
         cache.bulkEditRoster.data = null;
         cache.bulkEditRoster.timestamp = null;
         cache.bulkEditRoster.rosterId = null;
-        console.log("All bulk edit caches cleared");
     }
 };
 const clearOpsMetaRosterCache = () => {
     cache.opsMetaRoster.data = null;
     cache.opsMetaRoster.timestamp = null;
-    console.log("Ops-Meta roster cache cleared");
 };
 
 const clearEmployeesForUpdatesCache = () => {
     cache.employeesForUpdates.dataByKey = {};
     cache.employeesForUpdates.timestampByKey = {};
     cache.employeesForUpdates.order = [];
-    console.log("Employees-for-updates cache cleared");
 };
 
 const getEmployeesForUpdatesCacheKey = ({ rosterId, weekNumber, date, page, limit, q, searchBy, delegatedFrom, month, year }) =>
@@ -220,7 +215,6 @@ export const getOpsMetaCurrentWeekRoster = createAsyncThunk(
     async (_, { rejectWithValue, getState }) => {
         try {
             if (isCacheValid('opsMetaRoster')) {
-                console.log("Returning cached Ops-Meta roster data");
                 return cache.opsMetaRoster.data;
             }
             const token = getToken();
@@ -231,7 +225,6 @@ export const getOpsMetaCurrentWeekRoster = createAsyncThunk(
             });
             cache.opsMetaRoster.data = response.data;
             cache.opsMetaRoster.timestamp = Date.now();
-            console.log("Fetched fresh Ops-Meta roster data and cached it");
             return response.data;
         } catch (error) {
             const message = error.response?.data?.message || error.message;
@@ -322,7 +315,6 @@ export const bulkUpdateRosterWeeks = createAsyncThunk(
                 },
             });
             clearAllRosterCaches();
-            console.log("Bulk update successful, all caches cleared");
             return {
                 ...res.data,
                 actionType: "Bulk Save Weeks"
@@ -344,9 +336,6 @@ export const addRosterWeek = createAsyncThunk(
                 },
             });
             clearAllRosterCaches();
-            console.log("Roster week added, all caches cleared");
-            // Ensure the client state always knows which roster/date the response belongs to,
-            // even if the backend doesn't include these fields in production.
             if (res.data?.data && typeof res.data.data === "object") {
                 res.data.data.rosterId = res.data.data.rosterId ?? rosterId;
                 res.data.data.requestedDate = res.data.data.requestedDate ?? date;
@@ -387,7 +376,6 @@ export const fetchAllRosters = createAsyncThunk(
             const { month, year, page = 1, limit = 10 } = filters;
 
             if (isCacheValid("allRosters", filters)) {
-                console.log("Returning cached all rosters data");
                 return cache.allRosters.data;
             }
 
@@ -408,8 +396,6 @@ export const fetchAllRosters = createAsyncThunk(
             cache.allRosters.timestamp = Date.now();
             cache.allRosters.filters = filters;
 
-            console.log("Fetched fresh all rosters data and cached it");
-
             return res.data;
         } catch (err) {
             return thunkAPI.rejectWithValue(err.response?.data?.message || err.message);
@@ -425,10 +411,7 @@ export const updateRosterWeek = createAsyncThunk(
                 headers: { Authorization: `Bearer ${token}` },
             });
 
-            // Clear all caches after updating roster week
             clearAllRosterCaches();
-
-            console.log("Roster week updated, all caches cleared");
 
             return {
                 ...res.data,
@@ -459,17 +442,11 @@ export const updateRosterEmployee = createAsyncThunk(
 
             // Log the full URL for debugging
             const fullUrl = `${API_URL}/update-employee`;
-            console.log("Making PUT request to:", fullUrl);
-            console.log("With body:", body);
 
             const res = await axios.put(fullUrl, body, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-
-            // Clear all caches after updating employee
             clearAllRosterCaches();
-
-            console.log("Employee updated successfully, response:", res.data);
 
             return {
                 ...res.data,
@@ -513,8 +490,6 @@ export const deleteEmployeeFromRoster = createAsyncThunk(
             // Clear all caches after deleting employee
             clearAllRosterCaches();
 
-            console.log("Employee deleted, all caches cleared");
-
             return {
                 ...res.data,
                 employeeId,
@@ -541,11 +516,7 @@ export const deleteEmployeeByUserId = createAsyncThunk(
                 }
             );
 
-            // Clear all caches after deleting employee
             clearAllRosterCaches();
-
-            console.log("Employee deleted by user ID, all caches cleared");
-
             return res.data;
         } catch (err) {
             return thunkAPI.rejectWithValue(err.response?.data?.message || err.message);
@@ -570,8 +541,6 @@ export const deleteEmployeeByName = createAsyncThunk(
             // Clear all caches after deleting employee
             clearAllRosterCaches();
 
-            console.log("Employee deleted by name, all caches cleared");
-
             return res.data;
         } catch (err) {
             return thunkAPI.rejectWithValue(err.response?.data?.message || err.message);
@@ -593,8 +562,6 @@ export const createRosterForDateRange = createAsyncThunk(
             // Clear all caches after creating roster range
             clearAllRosterCaches();
 
-            console.log("Roster range created, all caches cleared");
-
             return res.data;
         } catch (err) {
             return thunkAPI.rejectWithValue(err.response?.data?.message || err.message);
@@ -612,11 +579,7 @@ export const copyEmployeesToWeek = createAsyncThunk(
                     'Content-Type': 'application/json'
                 },
             });
-
-            // Clear all caches after copying employees
             clearAllRosterCaches();
-
-            console.log("Employees copied, all caches cleared");
 
             return res.data;
         } catch (err) {
@@ -743,11 +706,7 @@ export const bulkUpdateWeeks = createAsyncThunk(
                     'Content-Type': 'application/json'
                 },
             });
-
-            // Clear all caches after bulk update
             clearAllRosterCaches();
-
-            console.log("Bulk weeks update, all caches cleared");
 
             return {
                 ...res.data,
@@ -845,7 +804,6 @@ export const fetchRostersByDepartment = createAsyncThunk(
 
             // Check cache
             if (isCacheValid('departmentRosters', filters)) {
-                console.log("Returning cached department rosters data");
                 return cache.departmentRosters.data;
             }
 
@@ -868,8 +826,6 @@ export const fetchRostersByDepartment = createAsyncThunk(
             cache.departmentRosters.data = response.data;
             cache.departmentRosters.timestamp = Date.now();
             cache.departmentRosters.filters = filters;
-
-            console.log("Fetched fresh department rosters data and cached it");
             return response.data;
         } catch (error) {
             const message = error.response?.data?.message || error.message;
@@ -952,8 +908,6 @@ export const updateAttendance = createAsyncThunk(
                 payload.delegatedFrom = String(delegatedFrom).trim();
             }
 
-            console.log("ðŸ“¦ Sending attendance update payload:", payload);
-
             const res = await axios.put(
                 `${API_URL}/update-attendance`,
                 payload,
@@ -1012,8 +966,6 @@ export const updatePunchTimes = createAsyncThunk(
             if (punchOut !== undefined && punchOut !== null && punchOut !== "") {
                 payload.punchOut = punchOut;
             }
-
-            console.log("â° Updating punch times:", payload);
 
             const res = await axios.put(
                 `${API_URL}/update-punch-times`,
@@ -1114,18 +1066,12 @@ export const bulkUpdatePunchTimes = createAsyncThunk(
             }
             if (delegatedFrom !== undefined && delegatedFrom !== null && String(delegatedFrom).trim() !== "") {
                 payload.delegatedFrom = String(delegatedFrom).trim();
-            }
-
-            console.log("â° Bulk updating punch times:", payload);
-
-            // Make sure this URL matches your backend route
+            } 
             const res = await axios.put(
-                `${API_URL}/update-punch-times/bulk`,  // Make sure this matches
+                `${API_URL}/update-punch-times/bulk`,   
                 payload,
                 { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            // Clear relevant caches (same as before)
+            ); 
             clearOpsMetaRosterCache();
             clearBulkEditCache(rosterId);
 
@@ -22061,7 +22007,6 @@ const { Axios: oJ, AxiosError: lJ, CanceledError: cJ, isCancel: dJ, CancelToken:
                         ...state.recentPunchUpdates
                     ].slice(0, 20);
 
-                    console.log("âœ… Punch times updated in state:", action.payload);
                 })
                 .addCase(updatePunchTimes.rejected, (state, action) => {
                     state.punchTimesLoading = false;
@@ -22143,8 +22088,6 @@ const { Axios: oJ, AxiosError: lJ, CanceledError: cJ, isCancel: dJ, CancelToken:
                         },
                         ...state.recentPunchUpdates
                     ].slice(0, 20);
-
-                    console.log("âœ… Bulk punch times updated in state:", action.payload);
                 })
                 .addCase(bulkUpdatePunchTimes.rejected, (state, action) => {
                     state.bulkPunchLoading = false;
@@ -22157,7 +22100,6 @@ const { Axios: oJ, AxiosError: lJ, CanceledError: cJ, isCancel: dJ, CancelToken:
                 .addCase(getPunchTimes.fulfilled, (state, action) => {
                     state.punchTimesLoading = false;
                     state.punchTimesData = action.payload;
-                    console.log("âœ… Punch times data retrieved:", action.payload);
                 })
                 .addCase(getPunchTimes.rejected, (state, action) => {
                     state.punchTimesLoading = false;

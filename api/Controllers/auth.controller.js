@@ -826,7 +826,6 @@ export const signup = async (req, res) => {
         await OnboardingApplication.findByIdAndUpdate(onboardId, {
           status: "completed"
         });
-        console.log(`Onboarding application ${onboardId} marked as completed.`);
       } catch (err) {
         console.error("Failed to update onboarding status:", err);
       }
@@ -877,7 +876,6 @@ export const signup = async (req, res) => {
           { $set: { offerLetterPath, onboardingEmailSentAt: new Date() } }
         );
 
-        console.log("Onboarding email sent to:", populatedUser.personalEmailId);
       } catch (emailError) {
         console.error("Onboarding email send failed:", emailError?.message || emailError);
       }
@@ -1095,7 +1093,6 @@ export const signup = async (req, res) => {
 //     //       joiningDateText,
 //     //       uploadLink,
 //     //     });
-//     //     console.log("Onboarding email sent to:", populatedUser.personalEmailId);
 //     //   } catch (emailError) {
 //     //     console.error("Onboarding email send failed:", emailError?.message || emailError);
 //     //   }
@@ -1151,7 +1148,6 @@ export const signup = async (req, res) => {
 //           { $set: { offerLetterPath, onboardingEmailSentAt: new Date() } }
 //         );
 
-//         console.log("Onboarding email sent to:", populatedUser.personalEmailId);
 //       } catch (emailError) {
 //         console.error("Onboarding email send failed:", emailError?.message || emailError);
 //       }
@@ -2205,11 +2201,9 @@ export const getReportingManagers = async (req, res) => {
     }
 
     if (!managers.length) {
-      console.log(`No team leaders found for department: ${normalizedDepartment}`);
       return res.status(200).json([]);
     }
 
-    console.log(`Found ${managers.length} team leaders for department: ${normalizedDepartment}`);
     return res.status(200).json(managers);
   } catch (error) {
     console.error("Get reporting managers error:", error);
@@ -2326,17 +2320,10 @@ const buildWeeklyBirthdays = (employees = [], referenceDate = new Date()) => {
   const istDate = new Date(referenceDate.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
   const { weekStart, weekEnd } = getWeekBounds(istDate);
   const year = weekStart.getFullYear();
-
-  console.log('🔍 buildWeeklyBirthdays - IST Now:', istDate);
-  console.log('🔍 buildWeeklyBirthdays - Week Start (IST):', weekStart);
-  console.log('🔍 buildWeeklyBirthdays - Week End (IST):', weekEnd);
-  console.log('🔍 buildWeeklyBirthdays - Employees count:', employees.length);
-
   const weekly = employees
     .map((emp) => {
       const dob = emp?.dob ? new Date(emp.dob) : null;
       if (!dob || Number.isNaN(dob.getTime())) {
-        console.log('❌ Invalid DOB for:', emp.username);
         return null;
       }
 
@@ -2346,8 +2333,6 @@ const buildWeeklyBirthdays = (employees = [], referenceDate = new Date()) => {
       // Create birthday date in IST timezone
       const birthdayThisYear = new Date(year, birthMonth, birthDay);
 
-      console.log(`📅 Employee: ${emp.username}, DOB: ${dob.toISOString().split('T')[0]}, Birthday This Year: ${birthdayThisYear.toISOString().split('T')[0]}`);
-
       // Handle leap year Feb 29
       if (birthMonth === 1 && birthDay === 29 && birthdayThisYear.getMonth() !== 1) {
         birthdayThisYear.setMonth(2);
@@ -2356,11 +2341,8 @@ const buildWeeklyBirthdays = (employees = [], referenceDate = new Date()) => {
 
       // Check if birthday falls in this week (in IST)
       if (birthdayThisYear < weekStart || birthdayThisYear > weekEnd) {
-        console.log(`⏭️ Birthday ${birthdayThisYear.toISOString().split('T')[0]} not in week range`);
         return null;
       }
-
-      console.log(`✅ Birthday ${birthdayThisYear.toISOString().split('T')[0]} is in week range!`);
 
       // Calculate age
       let age = year - dob.getFullYear();
@@ -2384,8 +2366,6 @@ const buildWeeklyBirthdays = (employees = [], referenceDate = new Date()) => {
     })
     .filter(Boolean)
     .sort((a, b) => new Date(a.birthdayDate).getTime() - new Date(b.birthdayDate).getTime());
-
-  console.log(`🎉 Total birthdays in week: ${weekly.length}`);
 
   return {
     weekStart,
@@ -2445,9 +2425,6 @@ export const getEmployeeDashboardSummary = async (req, res) => {
     const today = startOfDay(istNow);
     const nextWeekDate = new Date(today);
     nextWeekDate.setDate(nextWeekDate.getDate() + 7);
-
-    console.log('📅 IST Today:', istNow);
-    console.log('📅 Today (start of day):', today);
 
     const rangeStart = startOfDay(today);
     const rangeEnd = endOfDay(nextWeekDate);
@@ -2528,8 +2505,6 @@ export const getEmployeeDashboardSummary = async (req, res) => {
     })
       .select("_id username realName pseudoName designation department dob profilePhotoUrl")
       .lean();
-
-    console.log(`📊 Total birthday users found: ${birthdayUsers.length}`);
 
     const birthdays = buildWeeklyBirthdays(birthdayUsers, istNow);
 

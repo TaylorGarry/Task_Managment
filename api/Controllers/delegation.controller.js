@@ -115,8 +115,6 @@ export const createDelegation = async (req, res) => {
     // Get all employees under this team leader for the selected start date
     const teamMembers = await getTeamMembersByTeamLeader(delegatorId, startDate || null);
     
-    console.log(`Found ${teamMembers.length} team members for ${delegator.username}`);
-    
     if (teamMembers.length === 0) {
       return res.status(400).json({
         success: false,
@@ -203,11 +201,7 @@ export const getTeamMembersForTeamLeader = async (req, res) => {
     const { teamLeaderId } = req.params;
     const { date } = req.query;
     
-    console.log("Fetching team members for team leader:", teamLeaderId, "on date:", date);
-    
     const teamMembers = await getTeamMembersByTeamLeader(teamLeaderId, date || null);
-    
-    console.log(`Found ${teamMembers.length} team members for ${teamLeaderId} on ${date}`);
     
     // Even if no members found, return success - the week may not have started yet
     res.json({
@@ -232,11 +226,7 @@ export const getAllTeamLeadersForDropdown = async (req, res) => {
   try {
     const { date } = req.query || {};
     
-    console.log("📋 Fetching team leaders for date:", date || "current date");
-    
     const teamLeaders = await getAllTeamLeaders(date || null);
-    
-    console.log(`✅ Found ${teamLeaders.length} team leaders`);
     
     if (teamLeaders.length === 0) {
       console.warn("⚠️ No team leaders found. Roster data may not be available.");
@@ -265,7 +255,6 @@ export const getAllTeamLeadersForDropdown = async (req, res) => {
 // In your delegation controller
 export const getActiveDelegations = async (req, res) => {
   try {
-    console.log("=== Fetching active delegations ===");
     await expireOldDelegations();
     
     const delegations = await Delegation.find({
@@ -276,8 +265,6 @@ export const getActiveDelegations = async (req, res) => {
       .populate("createdBy", "username")
       .populate("affectedEmployees", "username department _id")
       .sort({ createdAt: -1 });
-    
-    console.log(`Found ${delegations.length} active delegations`);
     
     res.json({
       success: true,
@@ -298,8 +285,6 @@ export const getActiveDelegations = async (req, res) => {
 // Similarly for getMyDelegations
 export const getMyDelegations = async (req, res) => {
   try {
-    console.log("=== getMyDelegations called ===");
-    console.log("User:", req.user._id, req.user.username);
 
     await expireOldDelegations({ assignee: req.user._id });
 
@@ -308,8 +293,6 @@ export const getMyDelegations = async (req, res) => {
       .populate("assignee", "username department _id")
       .populate("affectedEmployees", "username department _id")
       .sort({ createdAt: -1 });
-    
-    console.log(`Found ${delegations.length} delegations for ${req.user.username}`);
     
     res.json({
       success: true,
@@ -395,64 +378,14 @@ export const getDelegationHistory = async (req, res) => {
   }
 };
 
-// export const getMyDelegations = async (req, res) => {
-//   try {
-//     console.log("=== Fetching my delegations ===");
-//     console.log("Current user ID:", req.user._id);
-    
-//     const now = new Date();
-    
-//     // Query for delegations where current user is the assignee
-//     const delegations = await Delegation.find({
-//       assignee: req.user._id,
-//       status: "active",
-//       startDate: { $lte: now },
-//       endDate: { $gte: now },
-//     })
-//       .populate("delegator", "username department _id")
-//       .populate("assignee", "username department _id")
-//       .populate("createdBy", "username")
-//       .sort({ createdAt: -1 });
-    
-//     console.log(`Found ${delegations.length} delegations for user ${req.user.username}`);
-    
-//     // Also include delegations that are active but might have ended
-//     const allDelegations = await Delegation.find({
-//       assignee: req.user._id,
-//       status: "active",
-//     })
-//       .populate("delegator", "username department _id")
-//       .populate("assignee", "username department _id")
-//       .populate("createdBy", "username")
-//       .sort({ createdAt: -1 });
-    
-//     console.log(`Total active delegations for user: ${allDelegations.length}`);
-    
-//     res.json({
-//       success: true,
-//       data: delegations,
-//     });
-//   } catch (error) {
-//     console.error("Error in getMyDelegations:", error);
-//     res.status(500).json({
-//       success: false,
-//       message: error.message,
-//       data: []
-//     });
-//   }
-// };
-
 export const getAllDelegations = async (req, res) => {
   try {
-    console.log("=== Fetching all delegations ===");
     
     const delegations = await Delegation.find({})
       .populate("delegator", "username department _id")
       .populate("assignee", "username department _id")
       .populate("createdBy", "username")
       .sort({ createdAt: -1 });
-    
-    console.log(`Found ${delegations.length} total delegations`);
     
     res.json({
       success: true,

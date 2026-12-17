@@ -337,6 +337,7 @@ const userSchema = new mongoose.Schema(
 
 userSchema.index({ empId: 1 }, { unique: true, sparse: true });
 userSchema.index({ reportingManager: 1 });
+userSchema.index({ accountType: 1, pseudoName: 1, username: 1, _id: 1 });
 
 const User = mongoose.model("User", userSchema);
 export default User;

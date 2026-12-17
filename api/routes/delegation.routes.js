@@ -37,25 +37,16 @@ router.get("/history/:delegatorId", canManageDelegation, getDelegationHistory);
 router.get("/team-leaders", canManageDelegation, getAllTeamLeadersForDropdown);
 router.get("/team-leaders/:teamLeaderId/members", canManageDelegation, getTeamMembersForTeamLeader);
 
-// ============ Routes accessible by all authenticated users ============
-// Get delegation where current user is assignee (for assignee dashboard)
 router.get("/my-delegations", getMyDelegations);
 
-// Get delegation where current user is the delegator (for team leaders to see who is handling their work)
 router.get("/my-delegated-work", async (req, res) => {
   try {
-    console.log("=== Fetching delegated work for user ===");
-    console.log("User ID:", req.user._id);
-
-    // Find all active delegations where current user is the delegator
     const delegations = await Delegation.find({
       delegator: req.user._id,
       status: "active",
     })
       .populate("assignee", "username department _id")
       .sort({ createdAt: -1 });
-    
-    console.log(`Found ${delegations.length} delegations where ${req.user.username} is delegator`);
     
     res.json({
       success: true,
@@ -70,8 +61,6 @@ router.get("/my-delegated-work", async (req, res) => {
     });
   }
 });
-
-// Get all delegations for current user (both as delegator and assignee)
 router.get("/my-all-delegations", async (req, res) => {
   try {
     const asDelegator = await Delegation.find({

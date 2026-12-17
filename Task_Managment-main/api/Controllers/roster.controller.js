@@ -32,155 +32,6 @@ const getDelegatedTeamLeaderNames = async ({ assigneeId, actionDate }) => {
   );
 };
 
-// export const addRosterWeek = async (req, res) => {
-//   try {
-//     const { 
-//       month, 
-//       year, 
-//       weekNumber, 
-//       startDate, 
-//       endDate, 
-//       employees, 
-//       action = "create",
-//       rosterStartDate, 
-//       rosterEndDate     
-//     } = req.body;
-    
-//     const createdBy = req.user._id;  
-
-//     if (!month || !year || !weekNumber || !startDate || !endDate || !employees) {
-//       return res.status(400).json({ 
-//         success: false,
-//         message: "Missing required fields: month, year, weekNumber, startDate, endDate, employees" 
-//       });
-//     }
-
-//     if (!rosterStartDate || !rosterEndDate) {
-//       return res.status(400).json({ 
-//         success: false,
-//         message: "rosterStartDate and rosterEndDate are required" 
-//       });
-//     }
-
-//     const processedEmployees = await Promise.all(
-//       employees.map(async (emp) => {
-//         let user = null;
-//         if (emp.name) {
-//           user = await User.findOne({ username: emp.name });
-//         }
-
-//         const dailyStatus = emp.dailyStatus.map((ds, index) => {
-//           const date = new Date(startDate);
-//           date.setDate(date.getDate() + index);
-//           return {
-//             date: date.toISOString(),
-//             status: ds.status || "P"
-//           };
-//         });
-
-//         const woCount = dailyStatus.filter(d => d.status === "WO").length;
-//         if (woCount > 2) {
-//           throw new Error(`Employee ${emp.name} cannot have more than 2 week-offs in a week`);
-//         }
-//         if (emp.shiftStartHour === undefined || emp.shiftEndHour === undefined) {
-//           throw new Error(`Employee ${emp.name} must have both shift start and end hours`);
-//         }
-
-//         const shiftStartHour = parseInt(emp.shiftStartHour) || 0;
-//         const shiftEndHour = parseInt(emp.shiftEndHour) || 0;
-//         if (isNaN(shiftStartHour) || isNaN(shiftEndHour)) {
-//           throw new Error(`Employee ${emp.name} has invalid shift hours`);
-//         }
-
-//         if (shiftStartHour < 0 || shiftStartHour > 23 || shiftEndHour < 0 || shiftEndHour > 23) {
-//           throw new Error(`Employee ${emp.name}: Shift hours must be between 0 and 23`);
-//         }
-
-//         const employeeData = {
-//           userId: user?._id || null,
-//           name: emp.name,
-//           transport: emp.transport || "",
-//           cabRoute: emp.cabRoute || "",
-//           shiftStartHour,
-//           shiftEndHour,
-//           dailyStatus,
-//           teamLeader: emp.teamLeader || ""
-//         };
-//         return employeeData;
-//       })
-//     );
-
-//     let roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       roster = new Roster({
-//         month,
-//         year,
-//         rosterStartDate: new Date(rosterStartDate),
-//         rosterEndDate: new Date(rosterEndDate),
-//         weeks: [],
-//         createdBy,
-//       });
-//     } else {
-//       roster.rosterStartDate = new Date(rosterStartDate);
-//       roster.rosterEndDate = new Date(rosterEndDate);
-//       roster.updatedBy = createdBy;  
-//     }
-//     const existingWeekIndex = roster.weeks.findIndex(w => w.weekNumber === weekNumber);
-//     if (existingWeekIndex !== -1) {
-//       if (action === "add") {
-//         const existingEmployees = roster.weeks[existingWeekIndex].employees;
-//         const existingEmployeeNames = existingEmployees.map(emp => emp.name);
-//         const newEmployees = processedEmployees.filter(newEmp => 
-//           !existingEmployeeNames.includes(newEmp.name)
-//         );
-//         if (newEmployees.length === 0) {
-//           return res.status(400).json({ 
-//             success: false,
-//             message: "All employees already exist in this roster week" 
-//           });
-//         }
-//         roster.weeks[existingWeekIndex].employees = [
-//           ...existingEmployees,
-//           ...newEmployees
-//         ];
-//         console.log(`Added ${newEmployees.length} new employees to existing week`);
-//       } else {
-//         roster.weeks[existingWeekIndex] = {
-//           weekNumber,
-//           startDate: new Date(startDate),
-//           endDate: new Date(endDate),
-//           employees: processedEmployees,
-//         };
-//         console.log("Replaced existing week with new data");
-//       }
-//     } else {
-//       roster.weeks.push({
-//         weekNumber,
-//         startDate: new Date(startDate),
-//         endDate: new Date(endDate),
-//         employees: processedEmployees,
-//       });
-//       console.log("Created new week");
-//     }
-//     if (!roster.updatedBy) {
-//       roster.updatedBy = createdBy;
-//     }
-//     await roster.save();
-//     console.log("Roster saved successfully");
-//     return res.status(201).json({ 
-//       success: true,
-//       message: action === "add" ? "Employees added to roster successfully" : "Roster week saved successfully", 
-//       roster 
-//     });
-//   } catch (error) {
-//     console.error("Error adding roster week:", error);
-//     return res.status(400).json({ 
-//       success: false,
-//       message: error.message || "Failed to add roster week" 
-//     });
-//   }
-// };
-
 export const deleteEmployeeFromRoster = async (req, res) => {
   try {
     const { rosterId, weekNumber, employeeId } = req.body;
@@ -429,137 +280,6 @@ export const deleteEmployeeByName = async (req, res) => {
     });
   }
 };
-// export const addRosterWeek = async (req, res) => {
-//   try {
-//     const { month, year, weekNumber, startDate, endDate, employees, action = "create" } = req.body;
-//     const createdBy = req.user._id;  
-
-//     if (!month || !year || !weekNumber || !startDate || !endDate || !employees) {
-//       return res.status(400).json({ 
-//         success: false,
-//         message: "Missing required fields: month, year, weekNumber, startDate, endDate, employees" 
-//       });
-//     }
-
-//     const processedEmployees = await Promise.all(
-//       employees.map(async (emp) => {
-//         let user = null;
-//         if (emp.name) {
-//           user = await User.findOne({ username: emp.name });
-//         }
-
-//         const dailyStatus = emp.dailyStatus.map((ds, index) => {
-//           const date = new Date(startDate);
-//           date.setDate(date.getDate() + index);
-//           return {
-//             date: date.toISOString(),
-//             status: ds.status || "P"
-//           };
-//         });
-
-//         const woCount = dailyStatus.filter(d => d.status === "WO").length;
-//         if (woCount > 2) {
-//           throw new Error(`Employee ${emp.name} cannot have more than 2 week-offs in a week`);
-//         }
-//         if (emp.shiftStartHour === undefined || emp.shiftEndHour === undefined) {
-//           throw new Error(`Employee ${emp.name} must have both shift start and end hours`);
-//         }
-
-//         const shiftStartHour = parseInt(emp.shiftStartHour) || 0;
-//         const shiftEndHour = parseInt(emp.shiftEndHour) || 0;
-//         if (isNaN(shiftStartHour) || isNaN(shiftEndHour)) {
-//           throw new Error(`Employee ${emp.name} has invalid shift hours`);
-//         }
-
-//         if (shiftStartHour < 0 || shiftStartHour > 23 || shiftEndHour < 0 || shiftEndHour > 23) {
-//           throw new Error(`Employee ${emp.name}: Shift hours must be between 0 and 23`);
-//         }
-
-//         const employeeData = {
-//           userId: user?._id || null,
-//           name: emp.name,
-//           transport: emp.transport || "",
-//           cabRoute: emp.cabRoute || "",
-//           shiftStartHour,
-//           shiftEndHour,
-//           dailyStatus,
-//         };
-
-//         return employeeData;
-//       })
-//     );
-
-//     let roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       roster = new Roster({
-//         month,
-//         year,
-//         weeks: [],
-//         createdBy,
-//       });
-//     }
-
-//     const existingWeekIndex = roster.weeks.findIndex(w => w.weekNumber === weekNumber);
-    
-//     if (existingWeekIndex !== -1) {
-//       if (action === "add") {
-//         const existingEmployees = roster.weeks[existingWeekIndex].employees;
-        
-//         const existingEmployeeNames = existingEmployees.map(emp => emp.name);
-        
-//         const newEmployees = processedEmployees.filter(newEmp => 
-//           !existingEmployeeNames.includes(newEmp.name)
-//         );
-        
-//         if (newEmployees.length === 0) {
-//           return res.status(400).json({ 
-//             success: false,
-//             message: "All employees already exist in this roster week" 
-//           });
-//         }
-        
-//         roster.weeks[existingWeekIndex].employees = [
-//           ...existingEmployees,
-//           ...newEmployees
-//         ];
-        
-//         console.log(`Added ${newEmployees.length} new employees to existing week`);
-//       } else {
-//         roster.weeks[existingWeekIndex] = {
-//           weekNumber,
-//           startDate: new Date(startDate),
-//           endDate: new Date(endDate),
-//           employees: processedEmployees,
-//         };
-//         console.log("Replaced existing week with new data");
-//       }
-//     } else {
-//       roster.weeks.push({
-//         weekNumber,
-//         startDate: new Date(startDate),
-//         endDate: new Date(endDate),
-//         employees: processedEmployees,
-//       });
-//       console.log("Created new week");
-//     }
-
-//     roster.updatedBy = createdBy;
-//     await roster.save();
-    
-//     console.log("Roster saved successfully");
-//     return res.status(201).json({ 
-//       success: true,
-//       message: action === "add" ? "Employees added to roster successfully" : "Roster week saved successfully", 
-//       roster 
-//     });
-//   } catch (error) {
-//     console.error("Error adding roster week:", error);
-//     return res.status(400).json({ 
-//       success: false,
-//       message: error.message || "Failed to add roster week" 
-//     });
-//   }
-// };
 export const getRosterForCRMUsers = async (req, res) => {
   try {
     const { month, year } = req.query;
@@ -614,15 +334,10 @@ export const getRosterForCRMUsers = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-//by farhan
 export const updateRoster = async (req, res) => {
   try {
     const { month, year, weekNumber, employeeId, updates, skipHistory } = req.body;
     const user = req.user;
-
-    console.log("========== UPDATE ROSTER REQUEST ==========");
-    console.log("Request body:", req.body);
-    console.log("skipHistory:", skipHistory);
 
     if (!month || !year || !weekNumber || !employeeId || !updates) {
       return res.status(400).json({
@@ -868,10 +583,7 @@ export const updateRoster = async (req, res) => {
     }
     
     roster.updatedBy = user._id;
-    
-    //  HISTORY LOGIC: S
     if (!skipHistory) {
-      console.log("Saving history for bulk edit update");
       
       // Calculate changes
       const changes = [];
@@ -949,11 +661,9 @@ export const updateRoster = async (req, res) => {
           changes
           //  No source field needed -
         });
-        console.log(`History saved for employee ${foundEmployee.name}`);
       }
     } else {
       console.log(`Skipping history for View Saved Roster edit of employee ${foundEmployee.name}`);
-      // ✅ View Saved Roster  edit
     }
     
     await roster.save();
@@ -976,458 +686,6 @@ export const updateRoster = async (req, res) => {
     });
   }
 };
-
-// export const updateRoster = async (req, res) => {
-//   try {
-//     const { month, year, weekNumber, employeeId, updates } = req.body;
-//     const user = req.user;
-
-//     const roster = await Roster.findOne({ month, year });
-//     if (!roster) return res.status(404).json({ success: false, message: "Roster not found" });
-
-//     const week = roster.weeks.find(w => w.weekNumber === weekNumber);
-//     if (!week) return res.status(404).json({ success: false, message: "Week not found" });
-
-//     const employee = week.employees.id(employeeId);
-//     if (!employee) return res.status(404).json({ success: false, message: "Employee not found" });
-
-//     const changes = [];
-
-//     Object.keys(updates).forEach(field => {
-
-//       if (field === "dailyStatus") {
-//         updates.dailyStatus.forEach((newDay, index) => {
-//           const oldDay = employee.dailyStatus[index];
-//           if (oldDay && oldDay.status !== newDay.status) {
-//             changes.push({
-//               field: `dailyStatus (${newDay.date})`,
-//               oldValue: oldDay.status,
-//               newValue: newDay.status
-//             });
-//             employee.dailyStatus[index].status = newDay.status;
-//           }
-//         });
-
-//       } else {
-//         if (employee[field] !== updates[field]) {
-//           changes.push({
-//             field,
-//             oldValue: employee[field],
-//             newValue: updates[field]
-//           });
-//           employee[field] = updates[field];
-//         }
-//       }
-
-//     });
-
-//     if (changes.length > 0) {
-//       roster.editHistory.push({
-//         editedBy: user._id,
-//         editedByName: user.username,
-//         accountType: user.accountType,
-//         actionType: "update",
-//         weekNumber,
-//         employeeId,
-//         employeeName: employee.name,
-//         changes
-//       });
-//     }
-
-//     roster.updatedBy = user._id;
-//     roster.markModified("weeks");
-//     roster.markModified("editHistory");
-
-//     await roster.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Employee updated successfully"
-//     });
-
-//   } catch (error) {
-//     return res.status(500).json({ success: false, message: error.message });
-//   }
-// };
-// export const updateRoster = async (req, res) => {
-//   try {
-//     const { month, year, weekNumber, employeeId, updates } = req.body;
-//     const user = req.user;
-
-//     if (!month || !year || !weekNumber || !employeeId || !updates) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "month, year, weekNumber, employeeId and updates are required",
-//       });
-//     }
-//     const roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       return res.status(403).json({ 
-//         success: false,
-//         message: "Roster not found" 
-//       });
-//     }
-//     const week = roster.weeks.find((w) => w.weekNumber === weekNumber);
-//     if (!week) {
-//       return res.status(403).json({ 
-//         success: false,
-//         message: "Week not found in roster" 
-//       });
-//     }
-//     const currentDate = new Date();
-//     const weekStartDate = new Date(week.startDate);
-//     const weekEndDate = new Date(week.endDate);
-//     weekStartDate.setHours(0, 0, 0, 0);
-//     weekEndDate.setHours(23, 59, 59, 999);
-//     if (currentDate > weekEndDate) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Cannot update previous week rosters. Previous weeks are locked for all users."
-//       });
-//     }
-//     const isCurrentWeek = currentDate >= weekStartDate && currentDate <= weekEndDate;
-//     if (isCurrentWeek) {
-//       if (user.accountType !== "HR" && user.accountType !== "superAdmin") {
-//         return res.status(403).json({
-//           success: false,
-//           message: "Only HR and Super Admin can edit current week roster"
-//         });
-//       }
-//     }
-//     const employee = week.employees.id(employeeId);
-//     if (!employee) {
-//       return res.status(403).json({ 
-//         success: false,
-//         message: "Employee not found in this week" 
-//       });
-//     }
-//     const allowedFields = [
-//       "name",
-//       "userId",
-//       "transport",
-//       "cabRoute",
-//       "shiftStartHour",
-//       "shiftEndHour",
-//       "dailyStatus",
-//     ];
-
-//     if (updates.shiftStartHour !== undefined || updates.shiftEndHour !== undefined) {
-//       if (updates.shiftStartHour === undefined || updates.shiftEndHour === undefined) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Both shiftStartHour and shiftEndHour are required when updating shift hours"
-//         });
-//       }
-//     }
-//     let shiftStartHour = employee.shiftStartHour;
-//     let shiftEndHour = employee.shiftEndHour;
-
-//     if (updates.shiftStartHour !== undefined) {
-//       shiftStartHour = parseInt(updates.shiftStartHour);
-//       if (isNaN(shiftStartHour) || shiftStartHour < 0 || shiftStartHour > 23) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "shiftStartHour must be a valid number between 0 and 23"
-//         });
-//       }
-//     }
-//     if (updates.shiftEndHour !== undefined) {
-//       shiftEndHour = parseInt(updates.shiftEndHour);
-//       if (isNaN(shiftEndHour) || shiftEndHour < 0 || shiftEndHour > 23) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "shiftEndHour must be a valid number between 0 and 23"
-//         });
-//       }
-//     }
-//     if (updates.dailyStatus && Array.isArray(updates.dailyStatus)) {
-//       const woCount = updates.dailyStatus.filter(d => d && d.status === "WO").length;
-//       if (woCount > 2) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Cannot have more than 2 week-offs (WO) in a week"
-//         });
-//       }
-//     }
-//     Object.keys(updates).forEach((field) => {
-//       if (allowedFields.includes(field)) {
-//         if (field !== "shiftStartHour" && field !== "shiftEndHour") {
-//           employee[field] = updates[field];
-//         }
-//       }
-//     });
-//     employee.shiftStartHour = shiftStartHour;
-//     employee.shiftEndHour = shiftEndHour;
-//     if (employee.shiftStartHour === undefined || employee.shiftEndHour === undefined) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Both shiftStartHour and shiftEndHour are required for all employees"
-//       });
-//     }
-//     roster.updatedBy = user._id;
-//     await roster.save();
-//     return res.status(200).json({
-//       success: true,
-//       message: "Employee updated successfully",
-//       employee,
-//       roster,
-//       updatedBy: user.username,
-//       accountType: user.accountType,
-//       weekType: isCurrentWeek ? "current" : "future"
-//     });
-//   } catch (error) {
-//     console.error("Update roster error:", error);
-//     return res.status(500).json({ 
-//       success: false,
-//       message: error.message || "Server error"
-//     });
-//   }
-// };
-// export const exportRosterToExcel = async (req, res) => {
-//   try {
-//     const { month, year } = req.query;
-
-//     if (!month || !year) {
-//       return res.status(400).json({ message: "Month and year are required" });
-//     }
-
-//     const roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       return res.status(404).json({ message: "Roster not found. Save roster first before exporting." });
-//     }
-
-//     const workbook = XLSX.utils.book_new();
-//     workbook.Props = {
-//       Title: `Roster_${month}_${year}`,
-//       Author: "Task Management CRM",
-//       CreatedDate: new Date()
-//     };
-
- 
-//     const formatDateWithDay = (date) => {
-//       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-//       const day = dayNames[date.getDay()];
-//       const formattedDate = date.toLocaleDateString('en-GB', { 
-//         day: '2-digit', 
-//         month: '2-digit' 
-//       });
-//       return `${formattedDate} ${day}`;
-//     };
-
-//     roster.weeks.forEach((week) => {
-//       const data = [];
-      
-//       const header = ["Name", "Transport", "CAB Route", "Shift Start Hour", "Shift End Hour"];
-//       if (week.employees[0]?.dailyStatus) {
-//         week.employees[0].dailyStatus.forEach((ds, dayIndex) => {
-//           const date = new Date(week.startDate);
-//           date.setDate(date.getDate() + dayIndex);
-//           header.push(formatDateWithDay(date));
-//         });
-//       }
-//       header.push("Total WO");
-//       header.push("Total L");
-//       header.push("Total P");
-//       header.push("Total H");
-      
-//       data.push(header);
-
-//       week.employees.forEach((emp) => {
-//         const row = [
-//           emp.name, 
-//           emp.transport || "", 
-//           emp.cabRoute || "", 
-//           emp.shiftStartHour !== undefined ? emp.shiftStartHour : "", 
-//           emp.shiftEndHour !== undefined ? emp.shiftEndHour : ""
-//         ];
-        
-//         let totalWO = 0;
-//         let totalL = 0;
-//         let totalP = 0;
-//         let totalH = 0;
-        
-//         if (emp.dailyStatus) {
-//           emp.dailyStatus.forEach((ds) => {
-//             const status = ds.status || "";
-//             row.push(status);
-            
-//             if (status === "P") totalP++;
-//             else if (status === "WO") totalWO++;
-//             else if (status === "L") totalL++;
-//             else if (status === "H") totalH++;
-//           });
-//         }
-        
-//         row.push(totalWO);
-//         row.push(totalL);
-//         row.push(totalP);
-//         row.push(totalH);
-        
-//         data.push(row);
-//       });
-
-//       if (week.employees.length > 0 && week.employees[0]?.dailyStatus) {
-//         const summaryRow = ["", "", "", "", "Summary"];
-//         const dayCount = week.employees[0].dailyStatus.length;
-        
-//         for (let i = 0; i < dayCount; i++) {
-//           summaryRow.push("");
-//         }
-        
-//         const totalWO = week.employees.reduce((sum, emp) => {
-//           let empWO = 0;
-//           if (emp.dailyStatus) {
-//             emp.dailyStatus.forEach(ds => {
-//               if (ds.status === "WO") empWO++;
-//             });
-//           }
-//           return sum + empWO;
-//         }, 0);
-        
-//         const totalL = week.employees.reduce((sum, emp) => {
-//           let empL = 0;
-//           if (emp.dailyStatus) {
-//             emp.dailyStatus.forEach(ds => {
-//               if (ds.status === "L") empL++;
-//             });
-//           }
-//           return sum + empL;
-//         }, 0);
-        
-//         const totalP = week.employees.reduce((sum, emp) => {
-//           let empP = 0;
-//           if (emp.dailyStatus) {
-//             emp.dailyStatus.forEach(ds => {
-//               if (ds.status === "P") empP++;
-//             });
-//           }
-//           return sum + empP;
-//         }, 0);
-        
-//         const totalH = week.employees.reduce((sum, emp) => {
-//           let empH = 0;
-//           if (emp.dailyStatus) {
-//             emp.dailyStatus.forEach(ds => {
-//               if (ds.status === "H") empH++;
-//             });
-//           }
-//           return sum + empH;
-//         }, 0);
-        
-//         summaryRow.push(`WO: ${totalWO}`);
-//         summaryRow.push(`L: ${totalL}`);
-//         summaryRow.push(`P: ${totalP}`);
-//         summaryRow.push(`H: ${totalH}`);
-        
-//         data.push(summaryRow);
-//       }
-
-//       const worksheet = XLSX.utils.aoa_to_sheet(data);
-      
-//       const range = XLSX.utils.decode_range(worksheet['!ref']);
-      
-//       for (let C = range.s.c; C <= range.e.c; ++C) {
-//         const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
-//         if (!worksheet[cellAddress]) continue;
-        
-//         let bgColor = "4472C4";  
-//         if (C >= range.e.c - 3) {  
-//           bgColor = "FF9900";  
-//         }
-        
-//         worksheet[cellAddress].s = {
-//           font: { bold: true, color: { rgb: "FFFFFF" } },
-//           fill: { fgColor: { rgb: bgColor } },
-//           alignment: { horizontal: "center", vertical: "center" },
-//           border: {
-//             top: { style: "thin", color: { rgb: "000000" } },
-//             bottom: { style: "thin", color: { rgb: "000000" } },
-//             left: { style: "thin", color: { rgb: "000000" } },
-//             right: { style: "thin", color: { rgb: "000000" } }
-//           }
-//         };
-//       }
-
-//       for (let R = 1; R <= range.e.r; ++R) {
-//         for (let C = range.s.c; C <= range.e.c; ++C) {
-//           const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-//           if (!worksheet[cellAddress]) continue;
-          
-//           const cellStyle = {
-//             alignment: { horizontal: "center", vertical: "center" },
-//             border: {
-//               top: { style: "thin", color: { rgb: "D9D9D9" } },
-//               bottom: { style: "thin", color: { rgb: "D9D9D9" } },
-//               left: { style: "thin", color: { rgb: "D9D9D9" } },
-//               right: { style: "thin", color: { rgb: "D9D9D9" } }
-//             }
-//           };
-          
-//           const isSummaryRow = (R === range.e.r);
-//           const isEmployeeRow = !isSummaryRow;
-          
-//           if (isEmployeeRow) {
-//             if (C >= 5 && C < range.e.c - 3) { 
-//               const status = worksheet[cellAddress].v;
-//               if (status === "P" || status === "Present") {
-//                 cellStyle.fill = { fgColor: { rgb: "C6EFCE" } };  
-//               } else if (status === "WO" || status === "Week Off") {
-//                 cellStyle.fill = { fgColor: { rgb: "FFC7CE" } };  
-//               } else if (status === "L" || status === "Leave") {
-//                 cellStyle.fill = { fgColor: { rgb: "FFEB9C" } }; 
-//               } else if (status === "H" || status === "Holiday") {
-//                 cellStyle.fill = { fgColor: { rgb: "B4C6E7" } }; 
-//               }
-//             } else if (C >= range.e.c - 3) {  
-//               cellStyle.fill = { fgColor: { rgb: "FFF2CC" } };  
-//               cellStyle.font = { bold: true };
-//             }
-//           } else if (isSummaryRow) {
-//             cellStyle.font = { bold: true };
-//             cellStyle.fill = { fgColor: { rgb: "F2F2F2" } }; // Light gray
-            
-//             if (C >= range.e.c - 3) {
-//               cellStyle.fill = { fgColor: { rgb: "DDEBF7" } }; // Light blue
-//             }
-//           }
-          
-//           worksheet[cellAddress].s = cellStyle;
-//         }
-//       }
-
-//       const dateCols = week.employees[0]?.dailyStatus?.length || 0;
-//       worksheet['!cols'] = [
-//         { wch: 20 },  
-//         { wch: 15 },  
-//         { wch: 15 },  
-//         { wch: 15 },  
-//         { wch: 15 },  
-//         ...Array(dateCols).fill({ wch: 15 }),  
-//         { wch: 10 }, 
-//         { wch: 10 },  
-//         { wch: 10 },  
-//         { wch: 10 }   
-//       ];
-
-//       XLSX.utils.book_append_sheet(workbook, worksheet, `Week ${week.weekNumber}`);
-//     });
-
-//     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-
-//     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-//     res.setHeader('Content-Disposition', `attachment; filename=roster_${month}_${year}.xlsx`);
-    
-//     res.send(buffer);
-//   } catch (error) {
-//     console.error("Error exporting roster to Excel:", error);
-//     res.status(500).json({ 
-//       success: false,
-//       message: "Server error", 
-//       error: error.message 
-//     });
-//   }
-// };
-
 export const exportRosterToExcel = async (req, res) => {
   try {
     const { month, year } = req.query;
@@ -1631,7 +889,6 @@ export const exportRosterToExcel = async (req, res) => {
     });
   }
 };
-
 export const exportAttendanceSnapshotToExcel = async (req, res) => {
   try {
     const user = req.user;
@@ -2110,368 +1367,9 @@ export const exportAttendanceSnapshotToExcel = async (req, res) => {
     });
   }
 };
-//upper is by farhan 
-// export const exportRosterToExcel = async (req, res) => {
-//   try {
-//     const { month, year } = req.query;
-
-//     if (!month || !year) {
-//       return res.status(400).json({ 
-//         success: false,
-//         message: "Month and year are required" 
-//       });
-//     }
-
-//     const roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       return res.status(404).json({ 
-//         success: false,
-//         message: "Roster not found. Save roster first before exporting." 
-//       });
-//     }
-
-//     const workbook = XLSX.utils.book_new();
-//     workbook.Props = {
-//       Title: `Roster_${month}_${year}`,
-//       Author: "Task Management CRM",
-//       CreatedDate: new Date()
-//     };
-
-//     const formatDateWithDay = (date) => {
-//       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-//       const day = dayNames[date.getDay()];
-//       const formattedDate = date.toLocaleDateString('en-GB', { 
-//         day: '2-digit', 
-//         month: '2-digit' 
-//       });
-//       return `${formattedDate} ${day}`;
-//     };
-
-//     roster.weeks.forEach((week) => {
-//       const data = [];
-      
-//       const header = ["Name", "Transport", "CAB Route", "Shift Start Hour", "Shift End Hour"];
-      
-//       if (week.employees[0]?.dailyStatus) {
-//         week.employees[0].dailyStatus.forEach((ds, dayIndex) => {
-//           const date = new Date(week.startDate);
-//           date.setDate(date.getDate() + dayIndex);
-//           header.push(formatDateWithDay(date));
-//         });
-//       }
-      
-      
-//       const summaryHeaders = [
-//         "Total WO",
-//         "Total L", 
-//         "Total P",
-//         "Total NCNS",
-//         "Total UL",
-//         "Total LWP", 
-//         "Total BL",
-//         "Total HD",
-//         "Total Empty"
-//       ];
-      
-//       summaryHeaders.forEach(h => header.push(h));
-      
-//       data.push(header);
-
-//       week.employees.forEach((emp) => {
-//         const row = [
-//           emp.name || "", 
-//           emp.transport || "", 
-//           emp.cabRoute || "", 
-//           emp.shiftStartHour !== undefined ? emp.shiftStartHour : "", 
-//           emp.shiftEndHour !== undefined ? emp.shiftEndHour : ""
-//         ];
-        
-        
-//         let totalWO = 0;
-//         let totalL = 0;
-//         let totalP = 0;
-//         let totalNCNS = 0;
-//         let totalUL = 0;
-//         let totalLWP = 0;
-//         let totalBL = 0;
-//         let totalHD = 0;
-//         let totalEmpty = 0;
-        
-//         if (emp.dailyStatus && emp.dailyStatus.length > 0) {
-//           emp.dailyStatus.forEach((ds) => {
-//             const status = ds.status || "";
-            
-            
-//             if (status === "" || status === null) {
-//               row.push("");
-//               totalEmpty++;
-//             } else {
-//               row.push(status);
-              
-//               switch(status.toUpperCase()) {
-//                 case "P": 
-//                   totalP++; 
-//                   break;
-//                 case "WO": 
-//                   totalWO++; 
-//                   break;
-//                 case "L": 
-//                   totalL++; 
-//                   break;
-//                 case "NCNS": 
-//                   totalNCNS++; 
-//                   break;
-//                 case "UL": 
-//                   totalUL++; 
-//                   break;
-//                 case "LWP": 
-//                   totalLWP++; 
-//                   break;
-//                 case "BL": 
-//                   totalBL++; 
-//                   break;
-//                 case "HD":
-//                   totalHD++;
-//                   break;
-//                 default:
-//                   totalEmpty++;
-//               }
-//             }
-//           });
-//         } else {
-          
-//           const dayCount = week.employees[0]?.dailyStatus?.length || 0;
-//           for (let i = 0; i < dayCount; i++) {
-//             row.push("");
-//             totalEmpty++;
-//           }
-//         }
-        
-       
-//         row.push(totalWO);
-//         row.push(totalL);
-//         row.push(totalP);
-//         row.push(totalNCNS);
-//         row.push(totalUL);
-//         row.push(totalLWP);
-//         row.push(totalBL);
-//         row.push(totalHD);
-//         row.push(totalEmpty);
-        
-//         data.push(row);
-//       });
-
-     
-//       if (week.employees.length > 0) {
-//         const summaryRow = ["", "", "", "", "Summary"];
-        
-       
-//         const dayCount = week.employees[0]?.dailyStatus?.length || 0;
-        
-        
-//         for (let i = 0; i < dayCount; i++) {
-//           summaryRow.push("");
-//         }
-        
-        
-//         const totals = {
-//           WO: 0, L: 0, P: 0, NCNS: 0, UL: 0, LWP: 0, BL: 0, HD:0, Empty: 0
-//         };
-        
-//         week.employees.forEach(emp => {
-//           if (emp.dailyStatus) {
-//             emp.dailyStatus.forEach(ds => {
-//               const status = ds.status || "";
-//               if (status === "" || status === null) {
-//                 totals.Empty++;
-//               } else {
-//                 switch(status.toUpperCase()) {
-//                   case "P": totals.P++; break;
-//                   case "WO": totals.WO++; break;
-//                   case "L": totals.L++; break;
-//                   case "NCNS": totals.NCNS++; break;
-//                   case "UL": totals.UL++; break;
-//                   case "LWP": totals.LWP++; break;
-//                   case "BL": totals.BL++; break;
-//                   case "HD": totals.HD++; break;
-//                   default:
-//                     totals.Empty++;
-//                 }
-//               }
-//             });
-//           }
-//         });
-        
-       
-//         summaryRow.push(`WO: ${totals.WO}`);
-//         summaryRow.push(`L: ${totals.L}`);
-//         summaryRow.push(`P: ${totals.P}`);
-//         summaryRow.push(`NCNS: ${totals.NCNS}`);
-//         summaryRow.push(`UL: ${totals.UL}`);
-//         summaryRow.push(`LWP: ${totals.LWP}`);
-//         summaryRow.push(`BL: ${totals.BL}`);
-//         summaryRow.push(`HD: ${totals.HD}`);
-//         summaryRow.push(`Empty: ${totals.Empty}`);
-        
-//         data.push(summaryRow);
-//       }
-
-//       const worksheet = XLSX.utils.aoa_to_sheet(data);
-      
-      
-//       const range = XLSX.utils.decode_range(worksheet['!ref']);
-      
-      
-//       for (let C = range.s.c; C <= range.e.c; ++C) {
-//         const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
-        
-      
-//         if (!worksheet[cellAddress]) {
-//           worksheet[cellAddress] = { v: header[C] || "" };
-//         }
-        
-//         let bgColor = "4472C4";  
-       
-//         const summaryStartCol = range.e.c - 7;  
-//         if (C >= summaryStartCol && C <= range.e.c) {  
-//           bgColor = "FF9900";  
-//         }
-        
-//         worksheet[cellAddress].s = {
-//           font: { bold: true, color: { rgb: "FFFFFF" } },
-//           fill: { fgColor: { rgb: bgColor } },
-//           alignment: { horizontal: "center", vertical: "center" },
-//           border: {
-//             top: { style: "thin", color: { rgb: "000000" } },
-//             bottom: { style: "thin", color: { rgb: "000000" } },
-//             left: { style: "thin", color: { rgb: "000000" } },
-//             right: { style: "thin", color: { rgb: "000000" } }
-//           }
-//         };
-//       }
-
-      
-//       for (let R = 1; R <= range.e.r; ++R) {
-//         const isSummaryRow = (R === range.e.r);
-        
-//         for (let C = range.s.c; C <= range.e.c; ++C) {
-//           const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-          
-          
-//           if (!worksheet[cellAddress]) {
-//             worksheet[cellAddress] = { v: "" };
-//           }
-          
-//           const cellStyle = {
-//             alignment: { horizontal: "center", vertical: "center" },
-//             border: {
-//               top: { style: "thin", color: { rgb: "D9D9D9" } },
-//               bottom: { style: "thin", color: { rgb: "D9D9D9" } },
-//               left: { style: "thin", color: { rgb: "D9D9D9" } },
-//               right: { style: "thin", color: { rgb: "D9D9D9" } }
-//             }
-//           };
-          
-//           const dayCount = week.employees[0]?.dailyStatus?.length || 0;
-//           const summaryStartCol = 5 + dayCount; 
-          
-//           if (!isSummaryRow) {
-            
-//             if (C >= 5 && C < summaryStartCol) { 
-             
-//               const status = worksheet[cellAddress].v;
-//               if (status === "P") {
-//                 cellStyle.fill = { fgColor: { rgb: "C6EFCE" } }; 
-//               } else if (status === "WO") {
-//                 cellStyle.fill = { fgColor: { rgb: "FFC7CE" } }; 
-//               } else if (status === "L") {
-//                 cellStyle.fill = { fgColor: { rgb: "FFEB9C" } }; 
-//               } else if (status === "NCNS") {
-//                 cellStyle.fill = { fgColor: { rgb: "E7E6E6" } }; 
-//               } else if (status === "UL") {
-//                 cellStyle.fill = { fgColor: { rgb: "B4C6E7" } };  
-//               } else if (status === "LWP") {
-//                 cellStyle.fill = { fgColor: { rgb: "F8CBAD" } };  
-//               } else if (status === "BL") {
-//                 cellStyle.fill = { fgColor: { rgb: "D9D9D9" } };  
-//               } else if (status === "HD") {
-//                 cellStyle.fill = {  fgColor: {rgb: "#FFD966"} };
-//               }
-//                else if (status === "" || status === null) {
-//                 cellStyle.fill = { fgColor: { rgb: "FFFFFF" } };  
-//               } else {
-//                 cellStyle.fill = { fgColor: { rgb: "FFFFFF" } };  
-//               }
-//             } 
-            
-//             else if (C >= summaryStartCol) {  
-//               cellStyle.fill = { fgColor: { rgb: "FFF2CC" } };  
-//               cellStyle.font = { bold: true };
-              
-              
-//               if (worksheet[cellAddress].v === undefined || worksheet[cellAddress].v === "") {
-//                 worksheet[cellAddress].v = 0;
-//               }
-//             }
-//           } 
-         
-//           else if (isSummaryRow) {
-//             cellStyle.font = { bold: true };
-//             cellStyle.fill = { fgColor: { rgb: "F2F2F2" } }; 
-            
-            
-//             if (C >= summaryStartCol) {
-//               cellStyle.fill = { fgColor: { rgb: "DDEBF7" } }; 
-//             }
-//           }
-          
-//           worksheet[cellAddress].s = cellStyle;
-//         }
-//       }
-
-//       const dateCols = week.employees[0]?.dailyStatus?.length || 0;
-//       const colWidths = [
-//         { wch: 20 },  
-//         { wch: 15 },  
-//         { wch: 15 },  
-//         { wch: 15 }, 
-//         { wch: 15 },  
-//         ...Array(dateCols).fill({ wch: 12 }),  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 },  
-//         { wch: 12 }    
-//       ];
-      
-//       worksheet['!cols'] = colWidths;
-
-//       XLSX.utils.book_append_sheet(workbook, worksheet, `Week ${week.weekNumber}`);
-//     });
-
-//     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-
-//     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-//     res.setHeader('Content-Disposition', `attachment; filename=roster_${month}_${year}.xlsx`);
-    
-//     res.send(buffer);
-//   } catch (error) {
-//     console.error("Error exporting roster to Excel:", error);
-//     res.status(500).json({ 
-//       success: false,
-//       message: "Server error", 
-//       error: error.message 
-//     });
-//   }
-// };
 export const getAllRosters = async (req, res) => {
   try {
     const { month, year, page = 1, limit = 10 } = req.query;
-    
-    console.log("📡 getAllRosters called with:", { month, year, page, limit });
     
     const filter = {};
     const parsedMonth = Number.parseInt(month, 10);
@@ -2498,14 +1396,9 @@ export const getAllRosters = async (req, res) => {
       .limit(parseInt(limit))
       .populate('createdBy', 'username email')
       .populate('updatedBy', 'username email')
-      .populate('weeks.employees.userId', 'username email department') // Add this line!
+      .populate('weeks.employees.userId', 'username email department') 
       .lean();
-    
-    console.log("📦 Raw rosters count:", rosters.length);
-    
-    // Format rosters similar to getRosterForBulkEdit but for viewing
     const formattedRosters = rosters.map(roster => {
-      // Group weeks by weekNumber and merge employees
       const weeksMap = new Map();
       
       (roster.weeks || []).forEach(week => {
@@ -2632,8 +1525,6 @@ export const getAllRosters = async (req, res) => {
       };
     });
     
-    console.log("✅ Sending response with", formattedRosters.length, "formatted rosters");
-    
     return res.status(200).json({
       success: true,
       message: "Rosters retrieved successfully",
@@ -2655,7 +1546,6 @@ export const getAllRosters = async (req, res) => {
     });
   }
 };
-//by farhan 
 export const exportSavedRoster = async (req, res) => {
   try {
     const { month, year } = req.query;
@@ -2844,287 +1734,6 @@ export const exportSavedRoster = async (req, res) => {
     });
   }
 };
-// export const exportSavedRoster = async (req, res) => {
-//   try {
-//     const { month, year } = req.query;
-
-//     if (!month || !year) {
-//       return res.status(400).json({ 
-//         success: false,
-//         message: "Month and year are required" 
-//       });
-//     }
-
-//     const roster = await Roster.findOne({ month, year });
-//     if (!roster) {
-//       return res.status(404).json({ 
-//         success: false,
-//         message: "Roster not found for the specified month and year" 
-//       });
-//     }
-
-//     if (!roster.weeks || roster.weeks.length === 0) {
-//       return res.status(404).json({ 
-//         success: false,
-//         message: "No weeks found in the roster" 
-//       });
-//     }
-
-//     const workbook = XLSX.utils.book_new();
-//     workbook.Props = {
-//       Title: `Roster_${month}_${year}`,
-//       Author: "Task Management CRM",
-//       CreatedDate: new Date()
-//     };
-
-//     const formatDateWithDay = (date) => {
-//       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-//       const day = dayNames[date.getDay()];
-//       const formattedDate = date.toLocaleDateString('en-GB', { 
-//         day: '2-digit', 
-//         month: '2-digit' 
-//       });
-//       return `${formattedDate} ${day}`;
-//     };
-
-//     // Define all status types - ADDED LWD
-//     const STATUS_TYPES = ["P", "WO", "L", "NCNS", "UL", "LWP", "BL", "H", "LWD"];
-//     const STATUS_NAMES = {
-//       "P": "Present",
-//       "WO": "Week Off", 
-//       "L": "Leave",
-//       "NCNS": "No Call No Show",
-//       "UL": "Unpaid Leave",
-//       "LWP": "Leave Without Pay",
-//       "BL": "Bereavement Leave",
-//       "H": "Holiday",
-//       "LWD": "Last Working Day" // ADDED LWD
-//     };
-
-//     roster.weeks.forEach((week) => {
-//       const sortedEmployees = [...week.employees].sort((a, b) => 
-//         (a.name || '').localeCompare(b.name || '')
-//       );
-
-//       const data = [];
-      
-//       // Header row - ADDED "Team Leader" after "CAB Route"
-//       const header = ["Name", "Transport", "CAB Route", "Team Leader", "Shift Start Hour", "Shift End Hour"];
-      
-//       const dayCount = sortedEmployees[0]?.dailyStatus?.length || 0;
-//       for (let i = 0; i < dayCount; i++) {
-//         const date = new Date(week.startDate);
-//         date.setDate(date.getDate() + i);
-//         header.push(formatDateWithDay(date));
-//       }
-      
-//       // Add total columns for each status type
-//       STATUS_TYPES.forEach(status => {
-//         header.push(`Total ${STATUS_NAMES[status] || status}`);
-//       });
-      
-//       data.push(header);
-
-//       // Process each employee
-//       sortedEmployees.forEach((emp) => {
-//         const row = [
-//           emp.name || "", 
-//           emp.transport || "", 
-//           emp.cabRoute || "", 
-//           emp.teamLeader || "", // ADDED: Team Leader field
-//           emp.shiftStartHour !== undefined ? emp.shiftStartHour : "", 
-//           emp.shiftEndHour !== undefined ? emp.shiftEndHour : ""
-//         ];
-        
-//         // Initialize counters for all status types
-//         const statusCounts = {};
-//         STATUS_TYPES.forEach(status => {
-//           statusCounts[status] = 0;
-//         });
-        
-//         // Process daily statuses
-//         if (emp.dailyStatus && emp.dailyStatus.length > 0) {
-//           emp.dailyStatus.forEach((ds) => {
-//             const status = ds?.status || "";
-//             row.push(status);
-            
-//             // Count each status type
-//             if (status && STATUS_TYPES.includes(status)) {
-//               statusCounts[status]++;
-//             }
-//           });
-//         } else {
-//           // Add empty cells for days if no daily status
-//           for (let i = 0; i < dayCount; i++) {
-//             row.push("");
-//           }
-//         }
-        
-//         // Add totals for each status type
-//         STATUS_TYPES.forEach(status => {
-//           row.push(statusCounts[status]);
-//         });
-        
-//         data.push(row);
-//       });
-
-//       // Add summary row if there are employees
-//       if (sortedEmployees.length > 0) {
-//         const summaryRow = ["", "", "", "", "", "Week Summary"];
-        
-//         // Empty cells for days
-//         for (let i = 0; i < dayCount; i++) {
-//           summaryRow.push("");
-//         }
-        
-//         // Calculate totals for each status type across all employees
-//         STATUS_TYPES.forEach(status => {
-//           const totalStatus = sortedEmployees.reduce((sum, emp) => {
-//             let empCount = 0;
-//             if (emp.dailyStatus) {
-//               emp.dailyStatus.forEach(ds => {
-//                 if (ds?.status === status) empCount++;
-//               });
-//             }
-//             return sum + empCount;
-//           }, 0);
-          
-//           summaryRow.push(`${STATUS_NAMES[status] || status}: ${totalStatus}`);
-//         });
-        
-//         data.push(summaryRow);
-//       }
-
-//       const worksheet = XLSX.utils.aoa_to_sheet(data);
-      
-//       const range = XLSX.utils.decode_range(worksheet['!ref']);
-      
-//       // Style header row
-//       for (let C = range.s.c; C <= range.e.c; ++C) {
-//         const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
-//         if (!worksheet[cellAddress]) continue;
-        
-//         let bgColor = "4472C4";  // Blue for main headers
-//         if (C >= range.e.c - STATUS_TYPES.length) {  // Orange for total columns
-//           bgColor = "FF9900";  
-//         }
-        
-//         worksheet[cellAddress].s = {
-//           font: { bold: true, color: { rgb: "FFFFFF" } },
-//           fill: { fgColor: { rgb: bgColor } },
-//           alignment: { horizontal: "center", vertical: "center" },
-//           border: {
-//             top: { style: "thin", color: { rgb: "000000" } },
-//             bottom: { style: "thin", color: { rgb: "000000" } },
-//             left: { style: "thin", color: { rgb: "000000" } },
-//             right: { style: "thin", color: { rgb: "000000" } }
-//           }
-//         };
-//       }
-
-//       // Style data rows
-//       for (let R = 1; R <= range.e.r; ++R) {
-//         for (let C = range.s.c; C <= range.e.c; ++C) {
-//           const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-//           if (!worksheet[cellAddress]) continue;
-          
-//           const cellStyle = {
-//             alignment: { horizontal: "center", vertical: "center" },
-//             border: {
-//               top: { style: "thin", color: { rgb: "D9D9D9" } },
-//               bottom: { style: "thin", color: { rgb: "D9D9D9" } },
-//               left: { style: "thin", color: { rgb: "D9D9D9" } },
-//               right: { style: "thin", color: { rgb: "D9D9D9" } }
-//             }
-//           };
-          
-//           const isSummaryRow = (R === range.e.r);
-//           const isEmployeeRow = !isSummaryRow;
-          
-//           if (isEmployeeRow) {
-//             // UPDATED: Changed from 5 to 6 because we added Team Leader column
-//             if (C >= 6 && C < range.e.c - STATUS_TYPES.length) {  // Daily status cells
-//               const status = worksheet[cellAddress].v;
-//               // Apply color coding based on status
-//               switch(status) {
-//                 case "P":
-//                   cellStyle.fill = { fgColor: { rgb: "C6EFCE" } };  // Green
-//                   break;
-//                 case "WO":
-//                   cellStyle.fill = { fgColor: { rgb: "FFC7CE" } };  // Red
-//                   break;
-//                 case "L":
-//                   cellStyle.fill = { fgColor: { rgb: "FFEB9C" } };  // Yellow
-//                   break;
-//                 case "NCNS":
-//                   cellStyle.fill = { fgColor: { rgb: "FF9999" } };  // Dark red
-//                   break;
-//                 case "UL":
-//                   cellStyle.fill = { fgColor: { rgb: "FFCC99" } };  // Orange
-//                   break;
-//                 case "LWP":
-//                   cellStyle.fill = { fgColor: { rgb: "FFFF99" } };  // Light yellow
-//                   break;
-//                 case "BL":
-//                   cellStyle.fill = { fgColor: { rgb: "CCCCFF" } };  // Lavender
-//                   break;
-//                 case "H":
-//                   cellStyle.fill = { fgColor: { rgb: "B4C6E7" } };  // Light blue
-//                   break;
-//                 case "LWD": // ADDED LWD color coding
-//                   cellStyle.fill = { fgColor: { rgb: "E6B8B7" } };  // Light red/pink
-//                   break;
-//                 default:
-//                   cellStyle.fill = { fgColor: { rgb: "FFFFFF" } };  // White
-//               }
-//             } else if (C >= range.e.c - STATUS_TYPES.length) {  // Total columns
-//               cellStyle.fill = { fgColor: { rgb: "FFF2CC" } };  // Light orange
-//               cellStyle.font = { bold: true };
-//             }
-//           } else if (isSummaryRow) {
-//             cellStyle.font = { bold: true };
-//             cellStyle.fill = { fgColor: { rgb: "F2F2F2" } }; // Light gray for summary
-            
-//             if (C >= range.e.c - STATUS_TYPES.length) {
-//               cellStyle.fill = { fgColor: { rgb: "DDEBF7" } }; // Light blue for status totals
-//             }
-//           }
-          
-//           worksheet[cellAddress].s = cellStyle;
-//         }
-//       }
-
-//       // Set column widths - UPDATED: Added Team Leader column
-//       worksheet['!cols'] = [
-//         { wch: 20 },  // Name
-//         { wch: 15 },  // Transport
-//         { wch: 15 },  // CAB Route
-//         { wch: 15 },  // Team Leader
-//         { wch: 15 },  // Shift Start Hour
-//         { wch: 15 },  // Shift End Hour
-//         ...Array(dayCount).fill({ wch: 12 }),  // Daily status columns
-//         ...Array(STATUS_TYPES.length).fill({ wch: 15 })  // Total columns
-//       ];
-
-//       XLSX.utils.book_append_sheet(workbook, worksheet, `Week ${week.weekNumber}`);
-//     });
-
-//     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-
-//     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-//     res.setHeader('Content-Disposition', `attachment; filename=roster_${month}_${year}_export.xlsx`);
-    
-//     res.send(buffer);
-
-//   } catch (error) {
-//     console.error("Error exporting saved roster to Excel:", error);
-//     res.status(500).json({ 
-//       success: false,
-//       message: "Server error", 
-//       error: error.message 
-//     });
-//   }
-// };
 export const createRosterForDateRange = async (req, res) => {
   try {
     const {
@@ -3177,7 +1786,6 @@ export const createRosterForDateRange = async (req, res) => {
         const sourceWeek = roster.weeks.find(w => w.weekNumber === sourceWeekNumber);
         if (sourceWeek) {
           sourceEmployees = sourceWeek.employees;
-          console.log(`Using employees from specified week ${sourceWeekNumber}`);
         } else {
           return res.status(404).json({
             success: false,
@@ -3190,7 +1798,6 @@ export const createRosterForDateRange = async (req, res) => {
         );
         sourceEmployees = latestWeek.employees;
         actualSourceWeekNumber = latestWeek.weekNumber;
-        console.log(`Using employees from latest week ${latestWeek.weekNumber}`);
       }
     }
     if (sourceEmployees.length === 0 && newEmployees.length === 0) {
@@ -3308,7 +1915,6 @@ export const createRosterForDateRange = async (req, res) => {
         }
       }
     };
-    console.log(`Created ${weeksData.length} week(s) for ${month}/${year}`);
     return res.status(201).json(responseData);
   } catch (error) {
     console.error("Error creating roster for date range:", error);
@@ -3847,7 +2453,6 @@ const resetWeekStatuses = (week) => {
   });
   return week.employees.length;
 };
-//by farhan
 export const getRosterForBulkEdit = async (req, res) => {
   try {
     const { rosterId } = req.params;
@@ -4044,131 +2649,6 @@ export const getRosterForBulkEdit = async (req, res) => {
     });
   }
 };
-// export const getRosterForBulkEdit = async (req, res) => {
-//   try {
-//     const { rosterId } = req.params;
-//     const user = req.user;  
-//     const userAccountType = user.accountType;  
-//     const currentDate = new Date();
-    
-//     if (!rosterId) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "rosterId is required"
-//       });
-//     }
-//     if (!['superAdmin', 'HR'].includes(userAccountType)) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Access denied. Only Super Admin and HR can edit rosters",
-//         userAccountType: userAccountType
-//       });
-//     }
-//     const roster = await Roster.findById(rosterId);
-//     if (!roster) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Roster not found"
-//       });
-//     }
-//     roster.weeks.sort((a, b) => a.weekNumber - b.weekNumber);
-//     const weeksWithEditability = roster.weeks.map(week => {
-//       const weekEndDate = new Date(week.endDate);
-//       const weekStartDate = new Date(week.startDate);
-//       let isEditable = false;
-//       let canAddEmployees = false;
-//       let editRestrictionReason = '';
-//       let requiresSuperAdmin = false;
-//       const hasWeekEnded = weekEndDate < currentDate;
-//       const isCurrentWeek = weekStartDate <= currentDate && weekEndDate >= currentDate;
-//       const isUpcomingWeek = weekStartDate > currentDate;
-      
-//       if (userAccountType === 'superAdmin') {
-//         isEditable = true;
-//         canAddEmployees = true;  
-//         requiresSuperAdmin = hasWeekEnded;
-//       } else if (userAccountType === 'HR') {
-//         if (hasWeekEnded) {
-//           isEditable = false;
-//           canAddEmployees = false;
-//           requiresSuperAdmin = true;
-//           editRestrictionReason = 'Week has ended. Only Super Admin can edit past weeks.';
-//         } else if (isCurrentWeek || isUpcomingWeek) {
-//           isEditable = true;
-//           canAddEmployees = true;  
-//           requiresSuperAdmin = false;
-//         }
-//       }
-      
-//       return {
-//         weekNumber: week.weekNumber,
-//         startDate: week.startDate,
-//         endDate: week.endDate,
-//         isEditable: isEditable,
-//         canAddEmployees: canAddEmployees,
-//         requiresSuperAdmin: requiresSuperAdmin,
-//         editRestrictionReason: editRestrictionReason,
-//         timelineStatus: hasWeekEnded ? 'past' : (isCurrentWeek ? 'current' : 'upcoming'),
-//         employeeCount: week.employees.length,
-//         employees: week.employees.map(emp => ({
-//           _id: emp._id,
-//           userId: emp.userId,
-//           name: emp.name,
-//           transport: emp.transport,
-//           cabRoute: emp.cabRoute,
-//           teamLeader: emp.teamLeader || "",
-//           shiftStartHour: emp.shiftStartHour,
-//           shiftEndHour: emp.shiftEndHour,
-//           dailyStatus: emp.dailyStatus.map(status => ({
-//             date: status.date,
-//             status: status.status
-//           }))
-//         }))
-//       };
-//     });
-
-//     // Format response for bulk editing
-//     const formattedResponse = {
-//       success: true,
-//       data: {
-//         _id: roster._id,
-//         month: roster.month,
-//         year: roster.year,
-//         rosterStartDate: roster.rosterStartDate,
-//         rosterEndDate: roster.rosterEndDate,
-//         createdBy: roster.createdBy,
-//         updatedBy: roster.updatedBy,
-//         weeks: weeksWithEditability,
-//         editHistory: roster.editHistory || [],
-//         summary: {
-//           totalWeeks: roster.weeks.length,
-//           totalEmployees: roster.weeks.reduce((sum, week) => sum + week.employees.length, 0),
-//           dateRange: {
-//             start: roster.rosterStartDate,
-//             end: roster.rosterEndDate
-//           }
-//         },
-//         userPermissions: {
-//           accountType: userAccountType,
-//           canEditAllWeeks: userAccountType === 'superAdmin',
-//           canAddEmployeesToPastWeeks: userAccountType === 'superAdmin',
-//           restrictedWeeks: weeksWithEditability.filter(w => !w.isEditable).length
-//         }
-//       }
-//     };
-
-//     return res.status(200).json(formattedResponse);
-
-//   } catch (error) {
-//     console.error("Error fetching roster for bulk edit:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to fetch roster for bulk editing"
-//     });
-//   }
-// };
-
-
 export const bulkUpdateRosterWeeks = async (req, res) => {
   try {
     const { rosterId } = req.params;
@@ -4374,7 +2854,6 @@ export const bulkUpdateRosterWeeks = async (req, res) => {
     });
   }
 };
-
 export const getOpsMetaCurrentWeekRoster = async (req, res) => {
   try {
     const user = req.user;
@@ -4482,20 +2961,10 @@ export const getOpsMetaCurrentWeekRoster = async (req, res) => {
     }
 
     const teamEmployees = uniqueEmployees.filter(emp => {
-        // FIX 1: Check if employee exists
         if (!emp) return false;
-        
-        // FIX 2: Check if teamLeader exists and is a string
         if (!emp.teamLeader || typeof emp.teamLeader !== 'string') return false;
-        
-        // FIX 3: Compare exactly (case-sensitive as per your data)
-        // Your data shows "Sam" not "sam"
         return emp.teamLeader === currentUserUsername;
       });
-
-    console.log(`Team Leader ${currentUserUsername}: Found ${teamEmployees.length} employees`);
-
-    // If no employees found for this team leader
     if (teamEmployees.length === 0) {
       return res.status(200).json({
         success: true,
@@ -4519,10 +2988,8 @@ export const getOpsMetaCurrentWeekRoster = async (req, res) => {
         }
       });
     }
-
-    // Get user details for filtered employees only
     const teamUserIds = teamEmployees
-      .filter(emp => emp.userId) // Filter out null userIds
+      .filter(emp => emp.userId) 
       .map(emp => emp.userId);
     
     const teamUsers = teamUserIds.length > 0 
@@ -4590,7 +3057,6 @@ export const getOpsMetaCurrentWeekRoster = async (req, res) => {
     });
   }
 };
-
 export const updateOpsMetaRoster = async (req, res) => {
   try {
     const { employeeId, updates } = req.body;
@@ -4775,8 +3241,6 @@ export const updateOpsMetaRoster = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
-
-//by farhan
 export const rosterUploadFromExcel = async (req, res) => {
   try {
 	    const user = req.user;
@@ -5295,496 +3759,6 @@ export const rosterUploadFromExcel = async (req, res) => {
     });
   }
 };
-
-// export const rosterUploadFromExcel = async (req, res) => {
-//   try {
-//     const user = req.user;
-//     const isSuperAdmin = user.accountType === "superAdmin";
-//     const isAdmin = ["admin", "HR"].includes(user.accountType);
-//     const allowedEmployeeDepartments = ["Ops - Meta", "Marketing", "CS"];
-//     const isAllowedDepartmentEmployee = user.accountType === "employee" && allowedEmployeeDepartments.includes(user.department);
-    
-//     if (!isSuperAdmin && !isAdmin && !isAllowedDepartmentEmployee) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Access denied. Only superAdmin, admin, HR, or Ops-Meta/Marketing/CS department employees can upload roster."
-//       });
-//     }
-    
-//     const { startDate, endDate } = req.body;
-    
-//     if (!startDate || !endDate) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Date range is required. Please select start date and end date."
-//       });
-//     }
-    
-//     const selectedStartDate = new Date(startDate);
-//     const selectedEndDate = new Date(endDate);
-//     selectedStartDate.setHours(0, 0, 0, 0);
-//     selectedEndDate.setHours(0, 0, 0, 0);
-    
-//     if (isNaN(selectedStartDate.getTime()) || isNaN(selectedEndDate.getTime())) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid date format. Please use YYYY-MM-DD format."
-//       });
-//     }
-    
-//     if (selectedStartDate > selectedEndDate) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Start date cannot be after end date."
-//       });
-//     }
-    
-//     const totalDays = Math.round((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
-    
-//     if (totalDays !== 7) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Date range must be exactly 7 days for roster upload."
-//       });
-//     }
-    
-//     const today = new Date();
-//     today.setHours(0, 0, 0, 0);
-    
-//     // DATE VALIDATION BASED ON USER ROLE
-//     if (isAllowedDepartmentEmployee) {
-//       const tomorrow = new Date(today);
-//       tomorrow.setDate(tomorrow.getDate() + 1);
-      
-//       if (selectedStartDate < tomorrow) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Ops-Meta, Marketing, and CS employees can only upload roster for future weeks starting from tomorrow. Cannot upload for today or past dates."
-//         });
-//       }
-//     } 
-//     else if (isAdmin) {
-//       if (selectedStartDate < today) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Admin/HR can only upload roster for today or future dates. Cannot upload for past dates."
-//         });
-//       }
-//     }
-//     else if (isSuperAdmin) {
-//       console.log(`SuperAdmin ${user.username} uploading roster for date range: ${startDate} to ${endDate}`);
-//     }
-    
-//     if (!req.file) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Excel file is required"
-//       });
-//     }
-    
-//     const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
-//     const sheetName = workbook.SheetNames[0];
-//     const worksheet = workbook.Sheets[sheetName];
-//     const excelData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-    
-//     // DEBUGGING: Log raw headers
-//     console.log("Raw Excel Headers (first row):", excelData[0]);
-    
-//     // Check if first row is info text, then use second row as headers
-//     let headerRowIndex = 0;
-//     let dataStartRowIndex = 1;
-    
-//     // If first row contains instruction text, headers are in second row
-//     if (excelData[0] && excelData[0][0] && excelData[0][0].toString().includes('IMPORTANT')) {
-//       headerRowIndex = 1;
-//       dataStartRowIndex = 2;
-//     }
-    
-//     const headers = excelData[headerRowIndex];
-//     const dataRows = excelData.slice(dataStartRowIndex);
-    
-//     // Clean headers - remove BOM, trim spaces, normalize
-//     const cleanHeaders = headers.map(header => {
-//       if (!header) return '';
-//       // Remove BOM character if present, trim spaces
-//       return header.toString().replace(/^\uFEFF/, '').trim();
-//     });
-    
-//     console.log("Cleaned Headers:", cleanHeaders);
-    
-//     // Convert to array of objects with cleaned headers
-//     const formattedData = dataRows.map(row => {
-//       const obj = {};
-//       cleanHeaders.forEach((header, index) => {
-//         if (header) {
-//           obj[header] = row[index] || '';
-//         }
-//       });
-//       return obj;
-//     }).filter(row => row.Name && row.Name.toString().trim() !== ''); // Filter out empty rows
-    
-//     console.log("First formatted row:", formattedData[0]);
-    
-//     if (!formattedData || formattedData.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Excel file is empty or has no data"
-//       });
-//     }
-    
-//     // Define required columns (including date columns which will be validated separately)
-//     const baseRequiredColumns = [
-//       'Name',
-//       'Transport',
-//       'Team Leader',
-//       'Shift Start Hour',
-//       'Shift End Hour'
-//     ];
-
-//     // Optional columns that we don't want to block upload if missing
-//     const optionalColumns = [
-//       'CAB Route',
-//       'Total Present',
-//       'Total Week Off',
-//       'Total Leave',
-//       'Total No Call No Show',
-//       'Total Unpaid Leave',
-//       'Total Leave Without Pay',
-//       'Total Bereavement Leave',
-//       'Total Holiday',
-//       'Total Last Working Day'
-//     ];
-
-//     const firstRow = formattedData[0];
-//     const availableColumns = Object.keys(firstRow);
-//     console.log("Available columns after formatting:", availableColumns);
-
-//     // Case-insensitive column matching for required columns
-//     const columnMap = {};
-//     const requiredColumnMap = {};
-    
-//     availableColumns.forEach(col => {
-//       const colLower = col.toLowerCase().trim();
-      
-//       // Map base required columns
-//       if (colLower === 'name') {
-//         columnMap['Name'] = col;
-//         requiredColumnMap['Name'] = col;
-//       }
-//       else if (colLower === 'transport') {
-//         columnMap['Transport'] = col;
-//         requiredColumnMap['Transport'] = col;
-//       }
-//       else if (colLower === 'team leader') {
-//         columnMap['Team Leader'] = col;
-//         requiredColumnMap['Team Leader'] = col;
-//       }
-//       else if (colLower === 'shift start hour') {
-//         columnMap['Shift Start Hour'] = col;
-//         requiredColumnMap['Shift Start Hour'] = col;
-//       }
-//       else if (colLower === 'shift end hour') {
-//         columnMap['Shift End Hour'] = col;
-//         requiredColumnMap['Shift End Hour'] = col;
-//       }
-//       // Map optional columns (but don't add to requiredColumnMap)
-//       else if (colLower === 'cab route') {
-//         columnMap['CAB Route'] = col;
-//       }
-//     });
-
-//     // Check for base required columns
-//     const missingBaseColumns = baseRequiredColumns.filter(col => !requiredColumnMap[col]);
-    
-//     if (missingBaseColumns.length > 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `Missing required columns in Excel: ${missingBaseColumns.join(', ')}. Found columns: ${availableColumns.join(', ')}. Your Excel should have at least: Name, Transport, Team Leader, Shift Start Hour, Shift End Hour, and 7 date columns (DD/MM)`
-//       });
-//     }
-    
-//     // Now identify and validate date columns (these are also required)
-//     let excelDateColumns = [];
-//     const datePattern = /^\d{1,2}\/\d{1,2}/; // Pattern for DD/MM format
-    
-//     for (const col of availableColumns) {
-//       if (datePattern.test(col)) {
-//         excelDateColumns.push(col);
-//       }
-//     }
-    
-//     // Date columns are required - must have exactly 7
-//     if (excelDateColumns.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `No date columns found in Excel. Date columns are required. Looking for columns like: 02/03, 02/03 Mon, etc. Found columns: ${availableColumns.join(', ')}`
-//       });
-//     }
-    
-//     if (excelDateColumns.length !== 7) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `Excel must have exactly 7 date columns (one for each day of the week). Found: ${excelDateColumns.length} columns: ${excelDateColumns.join(', ')}`
-//       });
-//     }
-    
-//     const expectedDateColumns = [];
-//     const currentDate = new Date(selectedStartDate);
-//     for (let i = 0; i < 7; i++) {
-//       const day = String(currentDate.getDate()).padStart(2, '0');
-//       const month = String(currentDate.getMonth() + 1).padStart(2, '0');
-//       const dateColumn = `${day}/${month}`;
-//       expectedDateColumns.push(dateColumn);
-//       currentDate.setDate(currentDate.getDate() + 1);
-//     }
-    
-//     const employeesData = [];
-//     const processedEmployees = new Set();
-//     const errors = [];
-    
-//     for (const [index, row] of formattedData.entries()) {
-//       try {
-//         const name = (row[columnMap['Name']] || "").toString().trim();
-//         if (!name) {
-//           continue;
-//         }
-        
-//         const username = name.toLowerCase().replace(/\s+/g, '.');
-//         const employeeKey = `${username}-${startDate}-${endDate}`;
-        
-//         if (processedEmployees.has(employeeKey)) {
-//           console.warn(`Duplicate entry for employee ${name}, skipping`);
-//           continue;
-//         }
-//         processedEmployees.add(employeeKey);
-        
-//         const rowTeamLeader = (row[columnMap['Team Leader']] || "").toString().trim();
-        
-//         if (isAllowedDepartmentEmployee && rowTeamLeader && rowTeamLeader.toLowerCase() !== user.username.toLowerCase()) {
-//           console.log(`Department employee ${user.username} uploading for team leader: ${rowTeamLeader}`);
-//         }
-        
-//         let userRecord = await User.findOne({ username: username });
-//         if (!userRecord) {
-//           userRecord = await User.findOne({ 
-//             $or: [
-//               { name: name },
-//               { username: { $regex: new RegExp(`^${name.split(' ')[0].toLowerCase()}`, 'i') } }
-//             ]
-//           });
-//         }
-        
-//         // TRANSPORT: Case-insensitive validation
-//         const transportValue = (row[columnMap['Transport']] || "").toString().trim();
-//         const transportUpper = transportValue.toUpperCase();
-//         const validTransport = ["YES", "NO", ""];
-        
-//         if (!validTransport.includes(transportUpper)) {
-//           errors.push(`Row ${index + dataStartRowIndex + 1} (${name}): Invalid transport value "${transportValue}". Must be "Yes", "No", or empty (case-insensitive).`);
-//           continue;
-//         }
-        
-//         // Store the original case value but normalize for display
-//         const normalizedTransport = transportUpper === "YES" ? "Yes" : transportUpper === "NO" ? "No" : "";
-        
-//         // CAB ROUTE: Accept any value (string or number)
-//         const cabRouteValue = columnMap['CAB Route'] 
-//           ? (row[columnMap['CAB Route']] || "").toString().trim() 
-//           : "";
-        
-//         const dailyStatus = [];
-//         const statusDate = new Date(selectedStartDate);
-        
-//         for (let i = 0; i < excelDateColumns.length; i++) {
-//           const excelDateColumn = excelDateColumns[i];
-//           const rawStatusValue = (row[excelDateColumn] || "P").toString().trim();
-//           const statusValue = rawStatusValue.toUpperCase(); // Convert to uppercase for validation
-          
-//           // Valid status values (uppercase for comparison)
-//           const validStatus = ["P", "WO", "L", "NCNS", "UL", "LWP", "BL", "H", "LWD", "HD", ""];
-          
-//           if (!validStatus.includes(statusValue)) {
-//             errors.push(`Row ${index + dataStartRowIndex + 1} (${name}): Invalid status "${rawStatusValue}" on column ${excelDateColumn}. Valid values: P, WO, L, NCNS, UL, LWP, BL, H, LWD, HD (case-insensitive).`);
-//             continue;
-//           }
-          
-//           const date = new Date(statusDate);
-//           date.setHours(0, 0, 0, 0);
-          
-//           dailyStatus.push({
-//             date: date,
-//             status: statusValue || "P", // Store uppercase
-//             originalExcelColumn: excelDateColumn
-//           });
-          
-//           statusDate.setDate(statusDate.getDate() + 1);
-//         }
-        
-//         // Check if there were any errors in status processing
-//         if (errors.length > 0) {
-//           continue;
-//         }
-        
-//         const woCount = dailyStatus.filter(d => d.status === "WO").length;
-//         if (woCount > 2) {
-//           errors.push(`Row ${index + dataStartRowIndex + 1} (${name}): Cannot have more than 2 week-offs (WO) in a week. Found: ${woCount}`);
-//           continue;
-//         }
-        
-//         const shiftStartHour = parseInt(row[columnMap['Shift Start Hour']]);
-//         const shiftEndHour = parseInt(row[columnMap['Shift End Hour']]);
-        
-//         if (isNaN(shiftStartHour) || isNaN(shiftEndHour)) {
-//           errors.push(`Row ${index + dataStartRowIndex + 1} (${name}): Invalid shift hours. Must be numbers between 0-23.`);
-//           continue;
-//         }
-        
-//         if (shiftStartHour < 0 || shiftStartHour > 23 || shiftEndHour < 0 || shiftEndHour > 23) {
-//           errors.push(`Row ${index + dataStartRowIndex + 1} (${name}): Shift hours must be between 0 and 23.`);
-//           continue;
-//         }
-        
-//         employeesData.push({
-//           userId: userRecord?._id || null,
-//           name: name,
-//           username: username,
-//           transport: normalizedTransport, // Store normalized value
-//           cabRoute: cabRouteValue, // Any value accepted
-//           shiftStartHour: shiftStartHour,
-//           shiftEndHour: shiftEndHour,
-//           dailyStatus: dailyStatus,
-//           teamLeader: rowTeamLeader,
-//           excelDateMapping: excelDateColumns
-//         });
-//       } catch (rowError) {
-//         console.error(`Error processing row ${index + dataStartRowIndex + 1}:`, rowError);
-//         errors.push(`Row ${index + dataStartRowIndex + 1}: ${rowError.message}`);
-//       }
-//     }
-    
-//     // If there are any errors, return them all at once
-//     if (errors.length > 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Validation errors found in Excel file",
-//         errors: errors.slice(0, 10), // Return first 10 errors to avoid huge response
-//         totalErrors: errors.length
-//       });
-//     }
-    
-//     if (employeesData.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "No valid roster data found in the Excel file."
-//       });
-//     }
-    
-//     const rosterMonth = selectedStartDate.getMonth() + 1;
-//     const rosterYear = selectedStartDate.getFullYear();
-    
-//     let roster = await Roster.findOne({ 
-//       month: rosterMonth, 
-//       year: rosterYear 
-//     });
-    
-//     if (!roster) {
-//       roster = new Roster({
-//         month: rosterMonth,
-//         year: rosterYear,
-//         rosterStartDate: selectedStartDate,
-//         rosterEndDate: selectedEndDate,
-//         weeks: [],
-//         createdBy: user._id,
-//       });
-//     } else {
-//       roster.updatedBy = user._id;
-//       roster.rosterStartDate = selectedStartDate;
-//       roster.rosterEndDate = selectedEndDate;
-//     }
-    
-//     const weekNumber = Math.ceil(selectedStartDate.getDate() / 7);
-//     const existingWeekIndex = roster.weeks.findIndex(w => 
-//       w.startDate.getTime() === selectedStartDate.getTime() &&
-//       w.endDate.getTime() === selectedEndDate.getTime()
-//     );
-    
-//     if (existingWeekIndex !== -1) {
-//       roster.weeks[existingWeekIndex] = {
-//         weekNumber: weekNumber,
-//         startDate: selectedStartDate,
-//         endDate: selectedEndDate,
-//         employees: employeesData
-//       };
-//     } else {
-//       roster.weeks.push({
-//         weekNumber: weekNumber,
-//         startDate: selectedStartDate,
-//         endDate: selectedEndDate,
-//         employees: employeesData
-//       });
-//     }
-    
-//     await roster.save();
-    
-//     let permissionsNote = "";
-//     if (isAllowedDepartmentEmployee) {
-//       permissionsNote = "Ops-Meta, Marketing, and CS employees: Can upload for any team (future dates from tomorrow only)";
-//     } else if (isAdmin) {
-//       permissionsNote = "Admin/HR: Can upload for any team (today and future dates only)";
-//     } else if (isSuperAdmin) {
-//       permissionsNote = "SuperAdmin: Can upload for any team (any date - past, present, future)";
-//     }
-    
-//     return res.status(200).json({
-//       success: true,
-//       message: `Roster uploaded successfully for ${startDate} to ${endDate}`,
-//       data: {
-//         selectedDateRange: {
-//           startDate: startDate,
-//           endDate: endDate,
-//           totalDays: totalDays,
-//           expectedDates: expectedDateColumns
-//         },
-//         excelDateMapping: {
-//           foundDateColumns: excelDateColumns,
-//           mappingNote: `Excel date columns mapped to selected date range: ${startDate} to ${endDate}`,
-//           mappingOrder: excelDateColumns.map((col, i) => 
-//             `${col} → ${expectedDateColumns[i]} (Day ${i+1})`
-//           )
-//         },
-//         summary: {
-//           totalEmployees: employeesData.length,
-//           weekNumber: weekNumber,
-//           month: rosterMonth,
-//           year: rosterYear,
-//           uploadedBy: {
-//             username: user.username,
-//             accountType: user.accountType,
-//             department: user.department,
-//             permissions: permissionsNote
-//           }
-//         },
-//         excelFormat: {
-//           requiredColumns: [...baseRequiredColumns, ...excelDateColumns],
-//           optionalColumns: optionalColumns,
-//           note: "Username is auto-generated from Name. Date columns (7 days) are required. Total count columns are optional. All text fields are case-insensitive.",
-//           transportValues: ['Yes', 'No', ''],
-//           statusValues: ['P', 'WO', 'L', 'NCNS', 'UL', 'LWP', 'BL', 'H', 'LWD', "HD", ''],
-//           permissionsNote: permissionsNote
-//         }
-//       }
-//     });
-//   } catch (error) {
-//     console.error("Error uploading roster from Excel:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to upload roster from Excel"
-//     });
-//   }
-// };
-
-//by farhan
-
 export const exportRosterTemplate = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
@@ -6022,157 +3996,6 @@ export const exportRosterTemplate = async (req, res) => {
     });
   }
 };
-
-// export const exportRosterTemplate = async (req, res) => {
-//   try {
-//     const { startDate, endDate } = req.query;
-    
-//     if (!startDate || !endDate) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Start date and end date are required"
-//       });
-//     }
-
-//     const fromDate = new Date(startDate);
-//     fromDate.setHours(0, 0, 0, 0);
-    
-//     const toDate = new Date(endDate);
-//     toDate.setHours(23, 59, 59, 999);
-
-//     const dateHeaders = [];
-//     const currentDate = new Date(fromDate);
-    
-//     while (currentDate <= toDate) {
-//       const day = currentDate.getDate().toString().padStart(2, '0');
-//       const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
-//       const weekday = currentDate.toLocaleDateString('en-US', { weekday: 'short' });
-//       dateHeaders.push(`${day}/${month} ${weekday}`);
-//       currentDate.setDate(currentDate.getDate() + 1);
-//     }
-
-//     const baseRequiredColumns = [
-//       'Name',
-//       'Transport',
-//       'CAB Route',
-//       'Team Leader',
-//       'Shift Start Hour',
-//       'Shift End Hour'
-//     ];
-
-//     const dateColumns = [...dateHeaders];
-
-//     const optionalSummaryColumns = [
-//       'Total Present',
-//       'Total Week Off',
-//       'Total Leave',
-//       'Total No Call No Show',
-//       'Total Unpaid Leave',
-//       'Total Leave Without Pay',
-//       'Total Bereavement Leave',
-//       'Total Holiday',
-//       'Total Last Working Day'
-//     ];
-
-//     const headers = [
-//       ...baseRequiredColumns,
-//       ...dateColumns,
-//       ...optionalSummaryColumns
-//     ];
-
-//     const workbook = XLSX.utils.book_new();
-//     workbook.Props = {
-//       Title: `Roster_Template_${fromDate.getFullYear()}-${(fromDate.getMonth()+1)}-${fromDate.getDate()}`,
-//       Author: "Task Management CRM",
-//       CreatedDate: new Date()
-//     };
-
-//     const data = [];
-
-//     data.push(headers);
-
-//     const worksheet = XLSX.utils.aoa_to_sheet(data);
-    
-//     const range = XLSX.utils.decode_range(worksheet['!ref']);
-
-//     for (let C = range.s.c; C <= range.e.c; C++) {
-//       const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
-//       const columnName = headers[C] || "";
-      
-//       if (!worksheet[cellAddress]) {
-//         worksheet[cellAddress] = { v: columnName };
-//       }
-      
-//       worksheet[cellAddress].s = {
-//         font: { 
-//           bold: true, 
-//           color: { rgb: "FFFFFF" },
-//           name: "Arial",
-//           sz: 11 
-//         },
-//         fill: { 
-//           fgColor: { rgb: "4472C4" }  
-//         },
-//         alignment: { 
-//           horizontal: "center", 
-//           vertical: "center",
-//           wrapText: false
-//         },
-//         border: {
-//           top: { style: "thin", color: { rgb: "000000" } },
-//           bottom: { style: "thin", color: { rgb: "000000" } },
-//           left: { style: "thin", color: { rgb: "000000" } },
-//           right: { style: "thin", color: { rgb: "000000" } }
-//         }
-//       };
-//     }
-
-//     const colWidths = [
-//       { wch: 25 },   
-//       { wch: 15 },   
-//       { wch: 15 },   
-//       { wch: 15 },   
-//       { wch: 15 },   
-//       { wch: 15 },   
-//       ...Array(dateColumns.length).fill({ wch: 12 }),  
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 },   
-//       { wch: 12 }    
-//     ];
-    
-//     worksheet['!cols'] = colWidths;
-//     worksheet['!rows'] = [
-//       { hpt: 25 }   
-//     ];
-
-//     XLSX.utils.book_append_sheet(workbook, worksheet, 'Roster Template');
-
-//     const fileName = `Roster_Template_${fromDate.getFullYear()}-${(fromDate.getMonth()+1).toString().padStart(2,'0')}-${fromDate.getDate().toString().padStart(2,'0')}_to_${toDate.getFullYear()}-${(toDate.getMonth()+1).toString().padStart(2,'0')}-${toDate.getDate().toString().padStart(2,'0')}.xlsx`;
-    
-//     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-
-//     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-//     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
-    
-//     res.send(buffer);
-
-//   } catch (error) {
-//     console.error('Export Roster Template Error:', error);
-//     res.status(500).json({
-//       success: false,
-//       message: 'Error exporting roster template',
-//       error: error.message
-//     });
-//   }
-// };
-
-//Added by farhan from 155 to 350 line no.
 export const addRosterWeek = async (req, res) => {
   try {
     const { 
@@ -6369,7 +4192,6 @@ export const addRosterWeek = async (req, res) => {
     });
   }
 };
-
 export const getRostersByDepartment = async (req, res) => {
   try {
     const { department, month, year, page = 1, limit = 10 } = req.query;
@@ -6508,8 +4330,6 @@ export const updateArrivalTime = async (req, res) => {
   try {
     const { rosterId, weekNumber, employeeId, date, arrivalTime } = req.body;
     const user = req.user;
-
-    // Validation
     if (!rosterId || !weekNumber || !employeeId || !date) {
       return res.status(400).json({
         success: false,
@@ -6756,228 +4576,6 @@ export const updateArrivalTime = async (req, res) => {
     });
   }
 };
-
-// export const updateArrivalTime = async (req, res) => {
-//   try {
-//     const { rosterId, weekNumber, employeeId, date, arrivalTime } = req.body;
-//     const user = req.user; // logged in user from auth middleware
-
-//     // Validation
-//     if (!rosterId || !weekNumber || !employeeId || !date) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Missing required fields: rosterId, weekNumber, employeeId, date are required"
-//       });
-//     }
-
-//     // 🔥 FIX: Validate arrivalTime
-//     if (!arrivalTime) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Arrival time is required"
-//       });
-//     }
-
-//     // Find roster
-//     const roster = await Roster.findById(rosterId);
-//     if (!roster) {
-//       return res.status(404).json({ success: false, message: "Roster not found" });
-//     }
-
-//     // Find week
-// 	    const week = roster.weeks.find(w => w.weekNumber === weekNumber);
-// 	    if (!week) {
-// 	      return res.status(404).json({ success: false, message: "Week not found" });
-// 	    }
-
-// 	    // Week edit rules:
-// 	    // - HR/superAdmin: can update past/future/current
-// 	    // - Transport/Department: current week only
-// 	    const now = new Date();
-// 	    const weekStartDate = new Date(week.startDate);
-// 	    const weekEndDate = new Date(week.endDate);
-// 	    weekStartDate.setHours(0, 0, 0, 0);
-// 	    weekEndDate.setHours(23, 59, 59, 999);
-// 	    const isCurrentWeek = now >= weekStartDate && now <= weekEndDate;
-// 	    const canEditAnyWeek = user.accountType === "superAdmin" || user.accountType === "HR";
-
-// 	    if (!isCurrentWeek && !canEditAnyWeek) {
-// 	      return res.status(403).json({
-// 	        success: false,
-// 	        message: "Only HR and Super Admin can update past/future weeks. Department and Transport can update current week only."
-// 	      });
-// 	    }
-
-// 	    // Find employee
-// 	    const employee = week.employees.id(employeeId);
-// 	    if (!employee) {
-//       return res.status(404).json({ success: false, message: "Employee not found" });
-//     }
-
-//     // 🔐 TEAM LEADER VALIDATION
-// 	    if (user.accountType !== "superAdmin" && user.accountType !== "HR" && user.department !== "Transport") {
-// 	      if (employee.teamLeader !== user.username) {
-// 	        return res.status(403).json({
-// 	          success: false,
-// 	          message: "You can only update your own team members"
-//         });
-//       }
-//     }
-
-//     // Process date
-//     const selectedDate = new Date(date);
-//     if (isNaN(selectedDate.getTime())) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid date format"
-//       });
-// 	    }
-// 	    selectedDate.setHours(0, 0, 0, 0);
-
-// 	    // Ensure requested date belongs to the requested week
-// 	    const selectedDayEnd = new Date(selectedDate);
-// 	    selectedDayEnd.setHours(23, 59, 59, 999);
-// 	    if (selectedDayEnd < weekStartDate || selectedDate > weekEndDate) {
-// 	      return res.status(400).json({
-// 	        success: false,
-// 	        message: "Selected date does not fall within the requested week"
-// 	      });
-// 	    }
-
-//     // 🔥 FIX: Validate arrivalTime is a valid time string
-//     // Expected format: "HH:MM" like "09:30" or "14:45"
-//     const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//     if (!timeRegex.test(arrivalTime)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid arrival time format. Please use HH:MM format (e.g., 09:30)"
-//       });
-//     }
-
-//     // Create a proper date object by combining the selected date with the arrival time
-//     const [hours, minutes] = arrivalTime.split(':').map(Number);
-//     const newArrival = new Date(selectedDate);
-//     newArrival.setHours(hours, minutes, 0, 0);
-
-//     // Verify it's a valid date
-//     if (isNaN(newArrival.getTime())) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid arrival time"
-//       });
-//     }
-
-//     // Find or create daily status for this date
-//     let daily = employee.dailyStatus.find(d => {
-//       const dDate = new Date(d.date);
-//       dDate.setHours(0, 0, 0, 0);
-//       return dDate.getTime() === selectedDate.getTime();
-//     });
-
-//     const isNewDay = !daily;
-//     const oldValues = {};
-
-//     if (isNewDay) {
-//       daily = {
-//         date: selectedDate,
-//         status: "P" // Default status
-//       };
-//       employee.dailyStatus.push(daily);
-//       daily = employee.dailyStatus[employee.dailyStatus.length - 1];
-//     } else {
-//       // Store old values for edit history
-//       if (user.department === "Transport") {
-//         oldValues.transportArrivalTime = daily.transportArrivalTime;
-// 	      } else if (user.department === employee.department || user.accountType === "superAdmin" || user.accountType === "HR") {
-// 	        oldValues.departmentArrivalTime = daily.departmentArrivalTime;
-// 	      }
-// 	    }
-
-//     const changes = [];
-
-//     // 🚌 TRANSPORT UPDATE
-//     if (user.department === "Transport") {
-//       daily.transportArrivalTime = newArrival;
-//       daily.transportUpdatedBy = user._id;
-//       daily.transportUpdatedAt = new Date();
-      
-//       changes.push({
-//         field: `transportArrivalTime (${date})`,
-//         oldValue: oldValues.transportArrivalTime || null,
-//         newValue: newArrival
-//       });
-//     }
-    
-//     // 👑 SUPERADMIN UPDATE - can update both
-// 	    else if (user.accountType === "superAdmin" || user.accountType === "HR") {
-// 	      // Update both transport and department fields
-// 	      daily.transportArrivalTime = newArrival;
-// 	      daily.transportUpdatedBy = user._id;
-// 	      daily.transportUpdatedAt = new Date();
-      
-//       daily.departmentArrivalTime = newArrival;
-//       daily.departmentUpdatedBy = user._id;
-//       daily.departmentUpdatedAt = new Date();
-      
-//       changes.push({
-//         field: `arrivalTime (${date})`,
-//         oldValue: oldValues.departmentArrivalTime || null,
-//         newValue: newArrival
-//       });
-//     }
-    
-//     // 👥 DEPARTMENT UPDATE (Team Leader)
-//     else if (user.department === employee.department) {
-//       daily.departmentArrivalTime = newArrival;
-//       daily.departmentUpdatedBy = user._id;
-//       daily.departmentUpdatedAt = new Date();
-      
-//       changes.push({
-//         field: `departmentArrivalTime (${date})`,
-//         oldValue: oldValues.departmentArrivalTime || null,
-//         newValue: newArrival
-//       });
-//     }
-    
-//     // ❌ UNAUTHORIZED
-//     else {
-//       return res.status(403).json({
-//         success: false,
-//         message: "You are not allowed to update this employee's arrival time"
-//       });
-//     }
-
-//     // 📝 Add edit history
-//     roster.editHistory.push({
-//       editedBy: user._id,
-//       editedByName: user.username,
-//       accountType: user.accountType,
-//       actionType: "update",
-//       weekNumber,
-//       employeeId: employee._id,
-//       employeeName: employee.name,
-//       changes
-//     });
-
-//     // Save roster
-//     await roster.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Arrival time updated successfully",
-//       data: daily
-//     });
-
-//   } catch (error) {
-//     console.error("Arrival Update Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server error",
-//       error: error.message
-//     });
-//   }
-// };
-//This is updated by keshav
 export const updateAttendance = async (req, res) => {
   try {
     const { 
@@ -7130,9 +4728,7 @@ export const updateAttendance = async (req, res) => {
 	    else if (user.department === "Transport") {
 	      console.log("Transport department access granted");
 	    }
-    // Department users (including team leaders)
     else {
-      // Check if this user is allowed to update this employee
       const normalizedEmployeeTeamLeader = String(employee.teamLeader || "").trim().toLowerCase();
       const normalizedUsername = String(user.username || "").trim().toLowerCase();
       const normalizedEmployeeDepartment = String(employee.department || "").trim().toLowerCase();
@@ -7140,7 +4736,6 @@ export const updateAttendance = async (req, res) => {
       const isTeamLeader = normalizedEmployeeTeamLeader === normalizedUsername;
       const isSameDepartment = normalizedEmployeeDepartment === normalizedUserDepartment;
 	      
-	      // Allow if they are the team leader OR in the same department
 	      if (!isTeamLeader && !isSameDepartment && !hasDelegatedDepartmentAccess) {
 	        return res.status(403).json({
 	          success: false,
@@ -7407,7 +5002,6 @@ export const updateAttendance = async (req, res) => {
     });
   }
 };
-
 export const searchBulkEditEmployees = async (req, res) => {
   try {
     const { rosterId } = req.params;
@@ -7514,7 +5108,6 @@ export const searchBulkEditEmployees = async (req, res) => {
     });
   }
 };
-
 export const updateAttendanceBulk = async (req, res) => {
   try {
     const {
@@ -7944,209 +5537,6 @@ export const updateAttendanceBulk = async (req, res) => {
     });
   }
 };
-
-// export const updateAttendance = async (req, res) => {
-//   try {
-//     const { 
-//       rosterId, 
-//       weekNumber, 
-//       employeeId, 
-//       date, 
-//       transportStatus, 
-//       departmentStatus, 
-//       arrivalTime 
-//     } = req.body;
-    
-//     const user = req.user; 
-//     if (!rosterId || !weekNumber || !employeeId || !date) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Missing required fields: rosterId, weekNumber, employeeId, date"
-//       });
-//     }
-//     if (!transportStatus && !departmentStatus && !arrivalTime) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "At least one field (transportStatus, departmentStatus, or arrivalTime) is required"
-//       });
-//     }
-//     const validStatuses = ["P", "WO", "L", "NCNS", "UL", "LWP", "BL", "H", "LWD", "HD"];
-    
-//     if (transportStatus && !validStatuses.includes(transportStatus)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `Invalid transport status. Must be one of: ${validStatuses.join(', ')}`
-//       });
-//     }
-    
-//     if (departmentStatus && !validStatuses.includes(departmentStatus)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: `Invalid department status. Must be one of: ${validStatuses.join(', ')}`
-//       });
-//     }
-
-//     const roster = await Roster.findById(rosterId);
-//     if (!roster) {
-//       return res.status(404).json({ success: false, message: "Roster not found" });
-//     }
-
-//     const week = roster.weeks.find(w => w.weekNumber === weekNumber);
-//     if (!week) {
-//       return res.status(404).json({ success: false, message: "Week not found" });
-//     }
-
-//     const employee = week.employees.id(employeeId);
-//     if (!employee) {
-//       return res.status(404).json({ success: false, message: "Employee not found" });
-//     }
-
-//     // 🔐 TEAM LEADER VALIDATION - Only for department employees
-//     if (user.accountType !== "superAdmin" && user.department !== "Transport") {
-//       if (employee.teamLeader !== user.username) {
-//         return res.status(403).json({
-//           success: false,
-//           message: "You can only update your own team members"
-//         });
-//       }
-//     }
-
-//     const selectedDate = new Date(date);
-//     selectedDate.setHours(0, 0, 0, 0);
-
-//     let daily = employee.dailyStatus.find(d => {
-//       const dDate = new Date(d.date);
-//       dDate.setHours(0, 0, 0, 0);
-//       return dDate.getTime() === selectedDate.getTime();
-//     });
-
-//     const isNewDay = !daily;
-//     const changes = [];
-
-//     if (isNewDay) {
-//       daily = { 
-//         date: selectedDate,
-//         transportStatus: "",
-//         departmentStatus: ""
-//       };
-//       employee.dailyStatus.push(daily);
-//       daily = employee.dailyStatus[employee.dailyStatus.length - 1];
-//     }
-
-//     // 🔥 UPDATE TRANSPORT STATUS
-//     if (transportStatus && (user.department === "Transport" || user.accountType === "superAdmin")) {
-//       if (daily.transportStatus !== transportStatus) {
-//         changes.push({
-//           field: `transportStatus (${date})`,
-//           oldValue: daily.transportStatus || null,
-//           newValue: transportStatus
-//         });
-        
-//         daily.transportStatus = transportStatus;
-//         daily.transportStatusUpdatedBy = user._id;
-//         daily.transportStatusUpdatedAt = new Date();
-//       }
-//     }
-    
-//     // 🔥 UPDATE DEPARTMENT STATUS
-//     if (departmentStatus && (user.department === employee.department || user.accountType === "superAdmin")) {
-//       if (daily.departmentStatus !== departmentStatus) {
-//         changes.push({
-//           field: `departmentStatus (${date})`,
-//           oldValue: daily.departmentStatus || null,
-//           newValue: departmentStatus
-//         });
-        
-//         daily.departmentStatus = departmentStatus;
-//         daily.departmentStatusUpdatedBy = user._id;
-//         daily.departmentStatusUpdatedAt = new Date();
-//       }
-//     }
-
-//     // Handle arrival time
-//     if (arrivalTime) {
-//       // Validate time format (HH:MM)
-//       const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//       if (!timeRegex.test(arrivalTime)) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid arrival time format. Please use HH:MM format (e.g., 09:30)"
-//         });
-//       }
-
-//       const [hours, minutes] = arrivalTime.split(':').map(Number);
-//       const newArrival = new Date(selectedDate);
-//       newArrival.setHours(hours, minutes, 0, 0);
-
-//       if (isNaN(newArrival.getTime())) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid arrival time"
-//         });
-//       }
-
-//       // Transport updates transportArrivalTime
-//       if (user.department === "Transport" || user.accountType === "superAdmin") {
-//         if (daily.transportArrivalTime?.getTime() !== newArrival.getTime()) {
-//           changes.push({
-//             field: `transportArrivalTime (${date})`,
-//             oldValue: daily.transportArrivalTime || null,
-//             newValue: newArrival
-//           });
-          
-//           daily.transportArrivalTime = newArrival;
-//           daily.transportUpdatedBy = user._id;
-//           daily.transportUpdatedAt = new Date();
-//         }
-//       }
-      
-//       // Department updates departmentArrivalTime
-//       if (user.department === employee.department || user.accountType === "superAdmin") {
-//         if (daily.departmentArrivalTime?.getTime() !== newArrival.getTime()) {
-//           changes.push({
-//             field: `departmentArrivalTime (${date})`,
-//             oldValue: daily.departmentArrivalTime || null,
-//             newValue: newArrival
-//           });
-          
-//           daily.departmentArrivalTime = newArrival;
-//           daily.departmentUpdatedBy = user._id;
-//           daily.departmentUpdatedAt = new Date();
-//         }
-//       }
-//     }
-
-//     // Add edit history if there are changes
-//     if (changes.length > 0) {
-//       roster.editHistory.push({
-//         editedBy: user._id,
-//         editedByName: user.username,
-//         accountType: user.accountType,
-//         actionType: "update",
-//         weekNumber,
-//         employeeId: employee._id,
-//         employeeName: employee.name,
-//         changes
-//       });
-//     }
-
-//     await roster.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Attendance updated successfully",
-//       data: daily
-//     });
-
-//   } catch (error) {
-//     console.error("Attendance Update Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server error",
-//       error: error.message
-//     });
-//   }
-// };
 export const getFilteredRosterForUpdates = async (req, res) => {
   try {
     const { rosterId, weekNumber, date } = req.params;
@@ -8157,15 +5547,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
     const q = typeof req.query?.q === "string" ? req.query.q.trim() : "";
     const searchByRaw = typeof req.query?.searchBy === "string" ? req.query.searchBy.trim() : "";
     const searchBy = searchByRaw || "all";
-
-    console.log("📡 Fetching updates for:", { 
-      rosterId, 
-      weekNumber: parseInt(weekNumber), 
-      date,
-      user: user.username,
-      userDepartment: user.department,
-      accountType: user.accountType
-    });
 
     if (!rosterId || !weekNumber || !date) {
       return res.status(400).json({
@@ -8179,8 +5560,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
     if (!roster) {
       return res.status(404).json({ success: false, message: "Roster not found" });
     }
-
-    // Find the specific week group (DB can contain duplicate weekNumber entries across departments)
     const parsedWeekNumber = Number.parseInt(weekNumber, 10);
     let selectedWeekGroup = (roster.weeks || []).filter(
       (w) => w && Number.parseInt(w.weekNumber, 10) === parsedWeekNumber
@@ -8231,8 +5610,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
       selectedWeekEmployeesUnique.push(emp);
     });
 
-    console.log(`Found week ${weekNumber} with ${selectedWeekEmployeesUnique.length} employees`);
-
     const delegationContext = await getDelegationContextForDate({
       userId: user._id,
       actionDate: date,
@@ -8258,18 +5635,12 @@ export const getFilteredRosterForUpdates = async (req, res) => {
     // 👑 SUPERADMIN - sees all employees (filter out nulls)
     if (user.accountType === "superAdmin" || user.accountType === "HR") {
       filteredEmployees = selectedWeekEmployeesUnique;
-      console.log(`👑 SuperAdmin: Found ${filteredEmployees.length} employees`);
     }
-    
-    // 🚌 TRANSPORT - sees all employees (filter out nulls)
     else if (user.department === "Transport") {
       filteredEmployees = selectedWeekEmployeesUnique;
-      console.log(`🚌 Transport: Found ${filteredEmployees.length} employees`);
     }
     
-    // 👥 TEAM LEADERS - see only their team (or delegated team in delegated mode)
     else if (user.accountType === "employee" || Boolean(user.isTeamLeader)) {
-      console.log(`👥 Team Leader check: ${user.username}`);
       const normalizedUsername = String(user.username || "").trim().toLowerCase();
       const normalizeLabel = (value = "") =>
         String(value || "")
@@ -8394,20 +5765,13 @@ export const getFilteredRosterForUpdates = async (req, res) => {
           return isSelfEmployee(emp);
         });
       }
-
-      console.log(`👥 Team Leader ${user.username}: Found ${filteredEmployees.length} employees`);
     }
-    
-    // ❌ UNAUTHORIZED
     else {
       return res.status(403).json({
         success: false,
         message: "Not authorized to view this roster"
       });
     }
-
-    // 🔥 FIXED: Format employees with ALL status and arrival time data
-    // Optional server-side search (department/name/teamLeader)
     if (q) {
       const needle = q.toLowerCase();
       const contains = (value) => String(value || "").toLowerCase().includes(needle);
@@ -8438,8 +5802,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
         distinctTeamLeadersInWeek,
       });
     }
-
-    // Pagination (optional; backward compatible when not provided)
     let page = Number.parseInt(rawPage, 10);
     let limit = Number.parseInt(rawLimit, 10);
 
@@ -8478,18 +5840,14 @@ export const getFilteredRosterForUpdates = async (req, res) => {
     punchUpdatedBy: ds.punchUpdatedBy || null,
     punchUpdatedAt: ds.punchUpdatedAt || null,
     isPunchCalculated: ds.isPunchCalculated || false,
-        // 🔥 STATUS FIELDS - NEW
         transportStatus: ds.transportStatus || '',
         departmentStatus: ds.departmentStatus || '',
-        // 🔥 STATUS UPDATE TRACKING - NEW
         transportStatusUpdatedBy: ds.transportStatusUpdatedBy || null,
         transportStatusUpdatedAt: ds.transportStatusUpdatedAt || null,
         departmentStatusUpdatedBy: ds.departmentStatusUpdatedBy || null,
         departmentStatusUpdatedAt: ds.departmentStatusUpdatedAt || null,
-        // 🔥 ARRIVAL FIELDS - EXISTING
         transportArrivalTime: ds.transportArrivalTime || null,
         departmentArrivalTime: ds.departmentArrivalTime || null,
-        // 🔥 ARRIVAL UPDATE TRACKING - EXISTING
         transportUpdatedBy: ds.transportUpdatedBy || null,
         transportUpdatedAt: ds.transportUpdatedAt || null,
         departmentUpdatedBy: ds.departmentUpdatedBy || null,
@@ -8497,7 +5855,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
       }))
     }));
 
-    // Also return all weeks for the dropdown (merged by weekNumber)
     const weeksMap = new Map();
     roster.weeks
       .filter((w) => w !== null)
@@ -8624,7 +5981,6 @@ export const getFilteredRosterForUpdates = async (req, res) => {
 		        }
 	      }
 	    };
-    console.log("📤 Sending response with", formattedRosterEntries.length, "employees");
     if (formattedRosterEntries.length > 0) {
       console.log("📤 Sample employee dailyStatus:", formattedRosterEntries[0].dailyStatus[0]);
     }
@@ -8648,14 +6004,6 @@ export const getTransportDetailForSuperAdmin = async (req, res) => {
         message: "Access denied. Super Admin only."
       });
     }
-
-    console.log("👑 SuperAdmin fetching transport details:", { 
-      rosterId, 
-      weekNumber: parseInt(weekNumber), 
-      date,
-      user: user.username 
-    });
-
     if (!rosterId || !weekNumber || !date) {
       return res.status(400).json({
         success: false,
@@ -8807,7 +6155,6 @@ export const getTransportDetailForSuperAdmin = async (req, res) => {
       }
     };
 
-    console.log(`👑 SuperAdmin: Returning ${formattedEmployees.length} employees with full details`);
     return res.status(200).json(response);
 
   } catch (error) {
@@ -8823,15 +6170,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
   try {
     const { rosterId, weekNumber, date } = req.params;
     const user = req.user;
-
-    console.log("📊 Fetching department-wise attendance:", {
-      rosterId, 
-      weekNumber: parseInt(weekNumber), 
-      date,
-      user: user.username,
-      userDepartment: user.department,
-      accountType: user.accountType
-    });
 
     if (!rosterId || !weekNumber || !date) {
       return res.status(400).json({
@@ -8856,28 +6194,17 @@ export const getDepartmentWiseAttendance = async (req, res) => {
       });
     }
 
-    console.log(`📅 Found week ${weekNumber} with ${week.employees?.filter(e => e).length || 0} employees`);
 
     let filteredEmployees = [];
-
-    // 👑 SUPERADMIN - sees all employees
     if (user.accountType === "superAdmin") {
       filteredEmployees = (week.employees || []).filter(emp => emp !== null);
-      console.log(`👑 SuperAdmin: Access to all departments`);
     }
-    
-    // 🚌 TRANSPORT - sees all employees
     else if (user.department === "Transport") {
       filteredEmployees = (week.employees || []).filter(emp => emp !== null);
-      console.log(`🚌 Transport: Access to all departments`);
     }
-    
-    // 👥 DEPARTMENT USERS - see only their department
     else {
       const normalizedUsername = String(user.username || "").trim().toLowerCase();
       const normalizedUserId = String(user._id || user.id || "").trim();
-
-      // Pehle sirf apne department ke employees filter karo
       filteredEmployees = (week.employees || []).filter(emp => {
         if (!emp) return false;
         return emp.department === user.department;
@@ -8905,19 +6232,13 @@ export const getDepartmentWiseAttendance = async (req, res) => {
             String(emp.teamLeader || "").trim().toLowerCase() === normalizedUsername ||
             isSelfEmployee(emp)
         );
-        console.log(`Team Leader ${user.username}: Showing only team members`);
       } else {
         console.log(`Department User ${user.department}: Showing all department employees`);
       }
     }
-
-    // Format employees with all required fields
     const selectedDate = new Date(date);
     selectedDate.setHours(0, 0, 0, 0);
-
-    // Pehle saare employees ko format karo
     const formattedEmployees = filteredEmployees.map(emp => {
-      // Find daily status for selected date
       const dailyStatus = (emp.dailyStatus || []).find(d => {
         const dDate = new Date(d.date);
         dDate.setHours(0, 0, 0, 0);
@@ -8935,14 +6256,10 @@ export const getDepartmentWiseAttendance = async (req, res) => {
         teamLeader: emp.teamLeader || '',
         shiftStartHour: emp.shiftStartHour || 0,
         shiftEndHour: emp.shiftEndHour || 0,
-        
-        // Attendance data for selected date
         transportStatus: dailyStatus?.transportStatus || '',
         departmentStatus: dailyStatus?.departmentStatus || '',
         transportArrivalTime: dailyStatus?.transportArrivalTime || null,
         departmentArrivalTime: dailyStatus?.departmentArrivalTime || null,
-        
-        // Optional: tracking info agar chahiye to
         transportStatusUpdatedBy: dailyStatus?.transportStatusUpdatedBy || null,
         transportStatusUpdatedAt: dailyStatus?.transportStatusUpdatedAt || null,
         departmentStatusUpdatedBy: dailyStatus?.departmentStatusUpdatedBy || null,
@@ -8953,8 +6270,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
         departmentUpdatedAt: dailyStatus?.departmentUpdatedAt || null
       };
     });
-
-    // 🔥 IMPORTANT: Department-wise grouping
     const departmentWiseData = {};
     
     formattedEmployees.forEach(emp => {
@@ -8976,16 +6291,10 @@ export const getDepartmentWiseAttendance = async (req, res) => {
           }
         };
       }
-      
-      // Add employee to department
       departmentWiseData[dept].employees.push(emp);
       departmentWiseData[dept].totalEmployees++;
-      
-      // Update summary counts
       if (emp.transportStatus === 'P') departmentWiseData[dept].summary.transportPresent++;
       if (emp.departmentStatus === 'P') departmentWiseData[dept].summary.departmentPresent++;
-      
-      // Count statuses
       if (emp.transportStatus) {
         departmentWiseData[dept].summary.transportStatusCounts[emp.transportStatus] = 
           (departmentWiseData[dept].summary.transportStatusCounts[emp.transportStatus] || 0) + 1;
@@ -8999,11 +6308,7 @@ export const getDepartmentWiseAttendance = async (req, res) => {
       if (emp.transportArrivalTime) departmentWiseData[dept].summary.arrivalsRecorded.transport++;
       if (emp.departmentArrivalTime) departmentWiseData[dept].summary.arrivalsRecorded.department++;
     });
-
-    // Convert to array for easy frontend iteration
     const departmentWiseArray = Object.values(departmentWiseData);
-
-    // Get all weeks for dropdown
     const weeksForDropdown = roster.weeks
       .filter(w => w !== null)
       .map(w => ({
@@ -9012,15 +6317,11 @@ export const getDepartmentWiseAttendance = async (req, res) => {
         endDate: w.endDate,
         employeeCount: w.employees?.filter(e => e !== null).length || 0
       }));
-
-    // Get all unique departments in this week (for super admin filter)
     const allDepartments = [...new Set(
       (week.employees || [])
         .filter(emp => emp && emp.department)
         .map(emp => emp.department)
     )];
-
-    // Edit permissions
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
     
@@ -9043,8 +6344,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
       canEdit = true;
       editMessage = "Can edit during current week";
     }
-
-    // Overall summary
     const overallSummary = {
       totalEmployees: formattedEmployees.length,
       totalDepartments: departmentWiseArray.length,
@@ -9061,7 +6360,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
         "Department-wise attendance for all departments" : 
         `Department-wise attendance for ${user.department}`,
       data: {
-        // Basic info
         rosterInfo: {
           rosterId: roster._id,
           month: roster.month,
@@ -9073,8 +6371,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
           endDate: week.endDate,
           selectedDate: date
         },
-        
-        // Permissions
         permissions: {
           canEdit,
           editMessage,
@@ -9084,17 +6380,9 @@ export const getDepartmentWiseAttendance = async (req, res) => {
           isTransport: user.department === "Transport",
           viewAllDepartments: user.accountType === "superAdmin" || user.department === "Transport"
         },
-        
-        // 🔥 MAIN DATA: Department-wise attendance
         departmentWise: departmentWiseArray,
-        
-        // Also keep flat list if needed
         allEmployees: formattedEmployees,
-        
-        // Summary
         summary: overallSummary,
-        
-        // Filters for UI
         filters: {
           availableDepartments: allDepartments,
           weeks: weeksForDropdown,
@@ -9102,8 +6390,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
         }
       }
     };
-
-    console.log(`📤 Sending response: ${departmentWiseArray.length} departments, ${formattedEmployees.length} total employees`);
     return res.status(200).json(response);
 
   } catch (error) {
@@ -9115,253 +6401,6 @@ export const getDepartmentWiseAttendance = async (req, res) => {
     });
   }
 };
-// export const updatePunchTimes = async (req, res) => {
-//   try {
-//     const { 
-//       rosterId, 
-//       weekNumber, 
-//       employeeId, 
-//       date, 
-//       punchIn, 
-//       punchOut 
-//     } = req.body;
-    
-//     const user = req.user;
-
-//     // Validation
-//     if (!rosterId || !weekNumber || !employeeId || !date) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Missing required fields: rosterId, weekNumber, employeeId, date"
-//       });
-//     }
-
-//     // Only HR and Super Admin can update punch times
-//     if (user.accountType !== "HR" && user.accountType !== "superAdmin") {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Only HR and Super Admin can update punch in/out times"
-//       });
-//     }
-
-//     // Find roster
-//     const roster = await Roster.findById(rosterId);
-//     if (!roster) {
-//       return res.status(404).json({ success: false, message: "Roster not found" });
-//     }
-
-//     // Find week
-//     const week = roster.weeks.find(w => w.weekNumber === weekNumber);
-//     if (!week) {
-//       return res.status(404).json({ success: false, message: "Week not found" });
-//     }
-
-//     // Find employee
-//     const employee = week.employees.id(employeeId);
-//     if (!employee) {
-//       return res.status(404).json({ success: false, message: "Employee not found" });
-//     }
-
-//     // Process date
-//     const selectedDate = new Date(date);
-//     if (isNaN(selectedDate.getTime())) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid date format"
-//       });
-//     }
-//     selectedDate.setHours(0, 0, 0, 0);
-
-//     // Find or create daily status
-//     let daily = employee.dailyStatus.find(d => {
-//       const dDate = new Date(d.date);
-//       dDate.setHours(0, 0, 0, 0);
-//       return dDate.getTime() === selectedDate.getTime();
-//     });
-
-//     const changes = [];
-//     const isNewDay = !daily;
-
-//     if (isNewDay) {
-//       daily = { 
-//         date: selectedDate,
-//         status: employee.dailyStatus?.[0]?.status || "P",
-//         punchIn: null,
-//         punchOut: null,
-//         totalHours: null,
-//         punchUpdatedBy: null,
-//         punchUpdatedAt: null,
-//         isPunchCalculated: false,
-//         transportStatus: "",
-//         departmentStatus: "",
-//         transportStatusUpdatedBy: null,
-//         transportStatusUpdatedAt: null,
-//         departmentStatusUpdatedBy: null,
-//         departmentStatusUpdatedAt: null,
-//         transportArrivalTime: null,
-//         departmentArrivalTime: null,
-//         transportUpdatedBy: null,
-//         transportUpdatedAt: null,
-//         departmentUpdatedBy: null,
-//         departmentUpdatedAt: null
-//       };
-//       employee.dailyStatus.push(daily);
-//       daily = employee.dailyStatus[employee.dailyStatus.length - 1];
-//     }
-
-//     // Track old values for edit history
-//     const oldPunchIn = daily.punchIn;
-//     const oldPunchOut = daily.punchOut;
-//     const oldTotalHours = daily.totalHours;
-
-//     // Update punch times
-//     if (punchIn !== undefined && punchIn !== null && punchIn !== "") {
-//       const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//       if (!timeRegex.test(punchIn)) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch in time format. Please use HH:MM format (e.g., 09:30)"
-//         });
-//       }
-
-//       const [hours, minutes] = punchIn.split(':').map(Number);
-//       const newPunchIn = new Date(selectedDate);
-//       newPunchIn.setHours(hours, minutes, 0, 0);
-      
-//       if (isNaN(newPunchIn.getTime())) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch in time"
-//         });
-//       }
-      
-//       daily.punchIn = newPunchIn;
-//     }
-
-//     if (punchOut !== undefined && punchOut !== null && punchOut !== "") {
-//       const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//       if (!timeRegex.test(punchOut)) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch out time format. Please use HH:MM format (e.g., 18:30)"
-//         });
-//       }
-
-//       const [hours, minutes] = punchOut.split(':').map(Number);
-//       const newPunchOut = new Date(selectedDate);
-//       newPunchOut.setHours(hours, minutes, 0, 0);
-      
-//       // FIXED: Only add a day if it's an overnight shift AND the time is actually less
-//       // For early morning shifts (1 AM to 9 AM), both times are on the same day
-//       if (daily.punchIn) {
-//         // Check if it's an overnight shift (punch out time is less than punch in time)
-//         // This means it crosses midnight (e.g., 10 PM to 6 AM)
-//         if (newPunchOut < daily.punchIn) {
-//           newPunchOut.setDate(newPunchOut.getDate() + 1);
-//         }
-//       }
-      
-//       if (isNaN(newPunchOut.getTime())) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch out time"
-//         });
-//       }
-      
-//       daily.punchOut = newPunchOut;
-//     }
-
-//     // Calculate total hours if both punch in and out are present
-//     if (daily.punchIn && daily.punchOut) {
-//       const punchInTime = daily.punchIn.getTime();
-//       const punchOutTime = daily.punchOut.getTime();
-      
-//       const hoursWorked = (punchOutTime - punchInTime) / (1000 * 60 * 60);
-//       daily.totalHours = Math.round(hoursWorked * 10) / 10;
-      
-//       // Validate that hours are within reasonable range (max 24 hours)
-//       if (daily.totalHours > 24) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Punch times cannot span more than 24 hours"
-//         });
-//       }
-      
-//       // Set isPunchCalculated to true to indicate punches exist
-//       daily.isPunchCalculated = true;
-//     } else {
-//       daily.totalHours = null;
-//       daily.isPunchCalculated = false;
-//     }
-
-//     // Track changes for edit history
-//     if (oldPunchIn?.getTime() !== daily.punchIn?.getTime()) {
-//       changes.push({
-//         field: `punchIn (${date})`,
-//         oldValue: oldPunchIn || null,
-//         newValue: daily.punchIn || null
-//       });
-//     }
-
-//     if (oldPunchOut?.getTime() !== daily.punchOut?.getTime()) {
-//       changes.push({
-//         field: `punchOut (${date})`,
-//         oldValue: oldPunchOut || null,
-//         newValue: daily.punchOut || null
-//       });
-//     }
-
-//     if (oldTotalHours !== daily.totalHours) {
-//       changes.push({
-//         field: `totalHours (${date})`,
-//         oldValue: oldTotalHours || null,
-//         newValue: daily.totalHours || null
-//       });
-//     }
-
-//     // Update tracking info
-//     daily.punchUpdatedBy = user._id;
-//     daily.punchUpdatedAt = new Date();
-
-//     // Add edit history if there are changes
-//     if (changes.length > 0) {
-//       roster.editHistory.push({
-//         editedBy: user._id,
-//         editedByName: user.username,
-//         accountType: user.accountType,
-//         actionType: "punch-update",
-//         weekNumber,
-//         employeeId: employee._id,
-//         employeeName: employee.name,
-//         changes
-//       });
-//     }
-
-//     // Mark as modified and save
-//     employee.markModified('dailyStatus');
-//     await roster.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Punch times updated successfully",
-//       data: {
-//         punchIn: daily.punchIn,
-//         punchOut: daily.punchOut,
-//         totalHours: daily.totalHours,
-//         departmentStatus: daily.departmentStatus,
-//         isPunchCalculated: daily.isPunchCalculated
-//       }
-//     });
-
-//   } catch (error) {
-//     console.error("Punch Update Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server error",
-//       error: error.message
-//     });
-//   }
-// };
 export const updatePunchTimes = async (req, res) => {
   try {
     const { 
@@ -9695,272 +6734,6 @@ export const updatePunchTimes = async (req, res) => {
     });
   }
 };
-
-// export const bulkUpdatePunchTimes = async (req, res) => {
-//   try {
-//     const { 
-//       rosterId, 
-//       weekNumber, 
-//       employeeIds, 
-//       date, 
-//       punchIn, 
-//       punchOut 
-//     } = req.body;
-    
-//     const user = req.user;
-
-//     // Validation
-//     if (!rosterId || !weekNumber || !employeeIds || !date || !Array.isArray(employeeIds) || employeeIds.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Missing required fields: rosterId, weekNumber, employeeIds (non-empty array), date"
-//       });
-//     }
-
-//     // Only HR and Super Admin can update punch times
-//     if (user.accountType !== "HR" && user.accountType !== "superAdmin") {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Only HR and Super Admin can update punch in/out times"
-//       });
-//     }
-
-//     // Find roster
-//     const roster = await Roster.findById(rosterId);
-//     if (!roster) {
-//       return res.status(404).json({ success: false, message: "Roster not found" });
-//     }
-
-//     // Find week
-//     const week = roster.weeks.find(w => w.weekNumber === weekNumber);
-//     if (!week) {
-//       return res.status(404).json({ success: false, message: "Week not found" });
-//     }
-
-//     // Process date
-//     const selectedDate = new Date(date);
-//     if (isNaN(selectedDate.getTime())) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid date format"
-//       });
-//     }
-//     selectedDate.setHours(0, 0, 0, 0);
-
-//     // Validate time formats if provided
-//     if (punchIn !== undefined && punchIn !== null && punchIn !== "") {
-//       const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//       if (!timeRegex.test(punchIn)) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch in time format. Please use HH:MM format (e.g., 09:30)"
-//         });
-//       }
-//     }
-
-//     if (punchOut !== undefined && punchOut !== null && punchOut !== "") {
-//       const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-//       if (!timeRegex.test(punchOut)) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Invalid punch out time format. Please use HH:MM format (e.g., 18:30)"
-//         });
-//       }
-//     }
-
-//     // Results tracking
-//     const results = [];
-//     const errors = [];
-
-//     // Process each employee
-//     for (const employeeId of employeeIds) {
-//       try {
-//         // Find employee
-//         const employee = week.employees.id(employeeId);
-//         if (!employee) {
-//           errors.push({ employeeId, error: "Employee not found" });
-//           continue;
-//         }
-
-//         // Find or create daily status
-//         let daily = employee.dailyStatus.find(d => {
-//           const dDate = new Date(d.date);
-//           dDate.setHours(0, 0, 0, 0);
-//           return dDate.getTime() === selectedDate.getTime();
-//         });
-
-//         const changes = [];
-//         const isNewDay = !daily;
-
-//         if (isNewDay) {
-//           daily = { 
-//             date: selectedDate,
-//             status: employee.dailyStatus?.[0]?.status || "P",
-//             punchIn: null,
-//             punchOut: null,
-//             totalHours: null,
-//             punchUpdatedBy: null,
-//             punchUpdatedAt: null,
-//             isPunchCalculated: false,
-//             transportStatus: "",
-//             departmentStatus: "",
-//             transportStatusUpdatedBy: null,
-//             transportStatusUpdatedAt: null,
-//             departmentStatusUpdatedBy: null,
-//             departmentStatusUpdatedAt: null,
-//             transportArrivalTime: null,
-//             departmentArrivalTime: null,
-//             transportUpdatedBy: null,
-//             transportUpdatedAt: null,
-//             departmentUpdatedBy: null,
-//             departmentUpdatedAt: null
-//           };
-//           employee.dailyStatus.push(daily);
-//           daily = employee.dailyStatus[employee.dailyStatus.length - 1];
-//         }
-
-//         // Track old values
-//         const oldPunchIn = daily.punchIn;
-//         const oldPunchOut = daily.punchOut;
-//         const oldTotalHours = daily.totalHours;
-
-//         // Update punch times if provided
-//         if (punchIn !== undefined && punchIn !== null && punchIn !== "") {
-//           const [hours, minutes] = punchIn.split(':').map(Number);
-//           const newPunchIn = new Date(selectedDate);
-//           newPunchIn.setHours(hours, minutes, 0, 0);
-//           daily.punchIn = newPunchIn;
-//         }
-
-//         // FIXED: Update punch out with proper overnight shift detection
-//         if (punchOut !== undefined && punchOut !== null && punchOut !== "") {
-//           const [hours, minutes] = punchOut.split(':').map(Number);
-//           const newPunchOut = new Date(selectedDate);
-//           newPunchOut.setHours(hours, minutes, 0, 0);
-          
-//           // FIXED: Only add a day if it's an overnight shift AND the time is actually less
-//           // For early morning shifts (1 AM to 9 AM), both times are on the same day
-//           if (daily.punchIn) {
-//             // Check if it's an overnight shift (punch out time is less than punch in time)
-//             // This means it crosses midnight (e.g., 10 PM to 6 AM)
-//             if (newPunchOut < daily.punchIn) {
-//               newPunchOut.setDate(newPunchOut.getDate() + 1);
-//             }
-//           }
-          
-//           daily.punchOut = newPunchOut;
-//         }
-
-//         // Calculate total hours if both punches present
-//         if (daily.punchIn && daily.punchOut) {
-//           const punchInTime = daily.punchIn.getTime();
-//           const punchOutTime = daily.punchOut.getTime();
-          
-//           const hoursWorked = (punchOutTime - punchInTime) / (1000 * 60 * 60);
-//           daily.totalHours = Math.round(hoursWorked * 10) / 10;
-          
-//           // Validate that hours are within reasonable range (max 24 hours)
-//           if (daily.totalHours > 24) {
-//             errors.push({ employeeId, error: "Punch times cannot span more than 24 hours" });
-//             continue;
-//           }
-          
-//           // Set isPunchCalculated to true to indicate punches exist
-//           daily.isPunchCalculated = true;
-          
-//         } else {
-//           daily.totalHours = null;
-//           daily.isPunchCalculated = false;
-//         }
-
-//         // Track changes for edit history
-//         if (oldPunchIn?.getTime() !== daily.punchIn?.getTime()) {
-//           changes.push({
-//             field: `punchIn (${date})`,
-//             oldValue: oldPunchIn || null,
-//             newValue: daily.punchIn || null
-//           });
-//         }
-
-//         if (oldPunchOut?.getTime() !== daily.punchOut?.getTime()) {
-//           changes.push({
-//             field: `punchOut (${date})`,
-//             oldValue: oldPunchOut || null,
-//             newValue: daily.punchOut || null
-//           });
-//         }
-
-//         if (oldTotalHours !== daily.totalHours) {
-//           changes.push({
-//             field: `totalHours (${date})`,
-//             oldValue: oldTotalHours || null,
-//             newValue: daily.totalHours || null
-//           });
-//         }
-
-//         // Update tracking info
-//         daily.punchUpdatedBy = user._id;
-//         daily.punchUpdatedAt = new Date();
-
-//         // Add edit history if there are changes
-//         if (changes.length > 0) {
-//           roster.editHistory.push({
-//             editedBy: user._id,
-//             editedByName: user.username,
-//             accountType: user.accountType,
-//             actionType: "bulk-punch-update",
-//             weekNumber,
-//             employeeId: employee._id,
-//             employeeName: employee.name,
-//             changes
-//           });
-//         }
-
-//         // Mark as modified
-//         employee.markModified('dailyStatus');
-        
-//         results.push({
-//           employeeId,
-//           success: true,
-//           data: {
-//             punchIn: daily.punchIn,
-//             punchOut: daily.punchOut,
-//             totalHours: daily.totalHours,
-//             departmentStatus: daily.departmentStatus,
-//             isPunchCalculated: daily.isPunchCalculated
-//           }
-//         });
-
-//       } catch (err) {
-//         console.error(`Error updating employee ${employeeId}:`, err);
-//         errors.push({ employeeId, error: err.message });
-//       }
-//     }
-
-//     // Save the roster with all updates
-//     await roster.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: `Bulk punch update completed. Updated: ${results.length}, Failed: ${errors.length}`,
-//       data: {
-//         results,
-//         errors,
-//         updatedCount: results.length,
-//         failedCount: errors.length
-//       }
-//     });
-
-//   } catch (error) {
-//     console.error("Bulk Punch Update Error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Server error",
-//       error: error.message
-//     });
-//   }
-// };
-
 export const bulkUpdatePunchTimes = async (req, res) => {
   try {
     const { 

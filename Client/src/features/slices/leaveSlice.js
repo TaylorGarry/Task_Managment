@@ -326,11 +326,12 @@ export const applyLeaveOnBehalf = createAsyncThunk("leave/applyLeaveOnBehalf", a
 
 export const fetchAdminLeaveDashboard = createAsyncThunk(
   "leave/fetchAdminLeaveDashboard",
-  async (_, thunkAPI) => {
+  async ({ page = 1, limit = 10, search = "", includeEmployeeOptions = false } = {}, thunkAPI) => {
     try {
       const state = thunkAPI.getState();
       const res = await axios.get(`${API_URL}/admin/dashboard`, {
         headers: getAuthHeaders(state),
+        params: { page, limit, search, includeEmployeeOptions },
       });
       return res.data;
     } catch (err) {
@@ -341,12 +342,12 @@ export const fetchAdminLeaveDashboard = createAsyncThunk(
 
 export const fetchAdminLeaveRequests = createAsyncThunk(
   "leave/fetchAdminLeaveRequests",
-  async ({ status = "pending", search = "" } = {}, thunkAPI) => {
+  async ({ status = "pending", search = "", page = 1, limit = 10 } = {}, thunkAPI) => {
     try {
       const state = thunkAPI.getState();
       const res = await axios.get(`${API_URL}/admin/requests`, {
         headers: getAuthHeaders(state),
-        params: { status, search },
+        params: { status, search, page, limit },
         signal: thunkAPI.signal,
       });
       return res.data;
@@ -358,15 +359,16 @@ export const fetchAdminLeaveRequests = createAsyncThunk(
 
 export const fetchTeamLeaveCalendarRequests = createAsyncThunk(
   "leave/fetchTeamLeaveCalendarRequests",
-  async (_, thunkAPI) => {
+  async ({ startDate, endDate } = {}, thunkAPI) => {
     try {
       const state = thunkAPI.getState();
+      const calendarRange = { startDate, endDate };
       const res = await axios.get(`${API_URL}/admin/requests`, {
         headers: getAuthHeaders(state),
-        params: { status: "all" },
+        params: { status: "calendar", startDate, endDate },
         signal: thunkAPI.signal,
       });
-      return res.data;
+      return { ...res.data, calendarRange };
     } catch (err) {
       return thunkAPI.rejectWithValue(normalizeError(err));
     }
@@ -395,7 +397,9 @@ const initialState = {
   myRequests: [],
   adminDashboard: null,
   adminRequests: [],
+  adminRequestPagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
   teamCalendarRequests: [],
+  teamCalendarRange: null,
   loadingSummary: false,
   loadingRequests: false,
   loadingAdminDashboard: false,
@@ -492,6 +496,12 @@ const leaveSlice = createSlice({
       .addCase(fetchAdminLeaveRequests.fulfilled, (state, action) => {
         state.loadingAdminRequests = false;
         state.adminRequests = action.payload?.requests || [];
+        state.adminRequestPagination = action.payload?.pagination || {
+          page: 1,
+          limit: state.adminRequests.length,
+          total: state.adminRequests.length,
+          totalPages: state.adminRequests.length ? 1 : 0,
+        };
       })
       .addCase(fetchAdminLeaveRequests.rejected, (state, action) => {
         if (action.meta?.aborted) {
@@ -508,6 +518,7 @@ const leaveSlice = createSlice({
       .addCase(fetchTeamLeaveCalendarRequests.fulfilled, (state, action) => {
         state.loadingTeamCalendarRequests = false;
         state.teamCalendarRequests = action.payload?.requests || [];
+        state.teamCalendarRange = action.payload?.calendarRange || null;
       })
       .addCase(fetchTeamLeaveCalendarRequests.rejected, (state, action) => {
         if (action.meta?.aborted) {

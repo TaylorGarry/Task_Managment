@@ -3,14 +3,14 @@
 const getShiftDate = () => {
   const now = new Date();
 
-  const usOffsetMinutes = -4 * 60;  
+  const usOffsetMinutes = -4 * 60;
   const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  const usTime = new Date(utc -  usOffsetMinutes * 60000);
+  const usTime = new Date(utc - usOffsetMinutes * 60000);
 
-  const hours = usTime.getHours();  
+  const hours = usTime.getHours();
 
-  const shiftStart = 17;  
-  const shiftEnd = 10;  
+  const shiftStart = 17;
+  const shiftEnd = 10;
 
   const allowed = hours >= shiftStart || hours < shiftEnd;
 
@@ -32,4 +32,4 @@ const getShiftDate = () => {
 
   return { allowed: true, taskDate: formatted };
 };
-console.log(getShiftDate());
+getShiftDate();

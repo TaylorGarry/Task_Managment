@@ -14,7 +14,6 @@ cloudinary.config({
 export const getUserChats = async (req, res) => {
   try {
     const currentUserId = req.user._id || req.user.id;  
-    console.log("🔍 Current user ID:", currentUserId);
 
     await Message.deleteMany({
       expiresAt: { $lte: new Date() },

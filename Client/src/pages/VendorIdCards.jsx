@@ -9,6 +9,7 @@ import { createStoredZip } from "../utils/zipStore.js";
 import { getRoleType } from "../utils/roleAccess.js";
 
 const safeFilePart = (value) => String(value || "employee").trim().replace(/[^a-z0-9_-]+/gi, "_");
+const normalizeSearchValue = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const canvasBlob = (canvas, format) => new Promise((resolve, reject) => {
   canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not export card image")),
@@ -71,10 +72,14 @@ const VendorIdCards = () => {
 
   const departments = useMemo(() => ["All", ...new Set(employees.map((employee) => employee.department).filter(Boolean).sort())], [employees]);
   const filteredEmployees = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = normalizeSearchValue(query);
     return employees.filter((employee) => {
-      const matchesQuery = !normalizedQuery || [employee.realName, employee.username, employee.empId]
-        .some((value) => String(value || "").toLowerCase().includes(normalizedQuery));
+      const matchesQuery = !normalizedQuery || [
+        employee.realName,
+        employee.username,
+        employee.empId,
+        employee.officeLocation,
+      ].some((value) => normalizeSearchValue(value).includes(normalizedQuery));
       const normalizedLocation = String(employee.officeLocation || "").trim().toLowerCase();
       const matchesLocation = location === "All" || normalizedLocation.includes(location.toLowerCase());
       return matchesQuery && (department === "All" || employee.department === department) && matchesLocation;
@@ -146,7 +151,7 @@ const VendorIdCards = () => {
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex min-w-56 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
               <Search size={17} className="text-slate-400" />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or employee ID" className="w-full outline-none" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, employee ID, or location" className="w-full outline-none" />
             </label>
             <select value={department} onChange={(event) => setDepartment(event.target.value)} className="rounded-lg border border-slate-200 px-3 py-2">
               {departments.map((value) => <option key={value}>{value}</option>)}

@@ -111,6 +111,10 @@ const leaveBalanceSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    lastCreditedMonth: {
+      type: Date,
+      default: null,
+    },
     // New field to track FL adjustments
     flAdjustments: {
       type: [
