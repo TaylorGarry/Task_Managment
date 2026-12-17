@@ -9,9 +9,9 @@ import {
 export const authMiddleware = async (req, res, next) => {
   try {
     // ⭐ NEW: check if any superAdmin exists
-    const superAdminExists = await User.exists({
-      accountType: "superAdmin",
-    });
+    const superAdminExists = req.path === "/signup"
+      ? await User.exists({ accountType: "superAdmin" })
+      : true;
 
     // ⭐ NEW: allow first superAdmin signup without token
     if (!superAdminExists && req.path === "/signup") {

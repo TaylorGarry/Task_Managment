@@ -199,11 +199,6 @@ const isPublicRoute = (reqPath = "") =>
   );
 
 app.use((req, res, next) => {
-  if (req.path.includes("employee-details")) {
-    console.log("[AUTH-GATE DEBUG] path=", JSON.stringify(req.path));
-    console.log("[AUTH-GATE DEBUG] isPublicRoute=", isPublicRoute(req.path));
-    console.log("[AUTH-GATE DEBUG] publicRoutes=", publicRoutes);
-  }
   if (isPublicRoute(req.path)) return next();
   return authMiddleware(req, res, next);
 });
@@ -355,7 +350,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    console.log("👋 User disconnected:", socket.userId);
+    console.log("User disconnected:", socket.userId);
     connectedUsers.delete(socket.userId);
     socket.broadcast.emit("user_offline", { userId: socket.userId });
   });

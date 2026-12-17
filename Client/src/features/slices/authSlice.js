@@ -4,7 +4,7 @@ import { getRoleType, normalizeDepartment } from "../../utils/roleAccess.js";
 
 // export const API_URL = "http://localhost:4000/api/v1";
 // const API_URL = "https://crm-taskmanagement-api-7eos5.ondigitalocean.app/api/v1";
-const API_URL = import.meta.env.VITE_API_URL || "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
+export const API_URL = import.meta.env.VITE_API_URL || "https://fdbs-server-a9gqg.ondigitalocean.app/api/v1";
 const EMPLOYEE_SEARCH_THROTTLE_MS = 1200;
 
 const normalizeEmployeeSearch = (value = "") =>
@@ -201,9 +201,6 @@ export const fetchEmployeeDashboardSummary = createAsyncThunk(
       const res = await axios.get(`${API_URL}/employee/dashboard-summary`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
-      console.log("📊 Dashboard API Response:", res.data);
-      console.log("🎂 Birthdays in response:", res.data?.birthdays);
 
       return res.data;
     } catch (err) {
@@ -570,11 +567,7 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchEmployeeDashboardSummary.fulfilled, (state, action) => {
-        // STORE COMPLETE RESPONSE WITH BIRTHDAYS
         state.employeeDashboardSummary = action.payload;
-
-        console.log("✅ Stored employeeDashboardSummary:", state.employeeDashboardSummary);
-        console.log("✅ Stored birthdays:", state.employeeDashboardSummary?.birthdays);
 
         const profile = action.payload?.profile || {};
         const birthdays = action.payload?.birthdays || {};

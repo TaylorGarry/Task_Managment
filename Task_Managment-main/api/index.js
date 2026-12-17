@@ -5,8 +5,6 @@ import "./jobs/shiftNotification.job.js";
 import Task from "./Modals/Task.modal.js";
 import TaskStatus from "./Modals/TaskStatus.modal.js";
 
-// Disable noisy debug logs across the API.
-// Set `DISABLE_CONSOLE_LOG=false` to re-enable.
 const disableConsoleLog = String(process.env.DISABLE_CONSOLE_LOG ?? "true").toLowerCase();
 if (disableConsoleLog === "true" || disableConsoleLog === "1" || disableConsoleLog === "yes") {
   // eslint-disable-next-line no-console

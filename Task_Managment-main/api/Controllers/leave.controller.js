@@ -61,7 +61,6 @@ const cleanupLegacyLeaveBalanceIndexes = async () => {
     );
     if (hasLegacyUserUnique) {
       await LeaveBalance.collection.dropIndex("user_1");
-      console.log("[leave] Dropped legacy unique index user_1 from leavebalances");
     }
 
     const legacyYearIndexByUserId = indexes.find(
@@ -74,9 +73,6 @@ const cleanupLegacyLeaveBalanceIndexes = async () => {
     );
     if (legacyYearIndexByUserId?.name) {
       await LeaveBalance.collection.dropIndex(legacyYearIndexByUserId.name);
-      console.log(
-        `[leave] Dropped legacy unique index ${legacyYearIndexByUserId.name} from leavebalances`
-      );
     }
 
     const legacyYearIndexByUser = indexes.find(

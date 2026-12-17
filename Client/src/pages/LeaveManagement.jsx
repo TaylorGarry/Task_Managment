@@ -1039,13 +1039,13 @@
 
 
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { CalendarDays, Check, CheckCircle2, Clock3, Search, ShieldCheck, Users, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "react-toastify";
 import Navbar from "./Navbar.jsx";
 import StyledDatePicker from "../components/StyledDatePicker.jsx";
-import { getRoleType } from "../utils/roleAccess.js";
+import { getRoleType, isHrDepartment } from "../utils/roleAccess.js";
 import {
   applyLeave,
   applyLeaveOnBehalf,
@@ -1124,6 +1124,14 @@ const toDateOnly = (value) => {
   return new Date(year, month - 1, day);
 };
 
+const getCalendarDateRange = (date) => {
+  const start = new Date(date.getFullYear(), date.getMonth(), 1);
+  const end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+  const toDateKey = (day) =>
+    `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  return { startDate: toDateKey(start), endDate: toDateKey(end) };
+};
+
 const isDateWithinRange = (date, startDate, endDate) => {
   const day = toDateOnly(date);
   const start = toDateOnly(startDate);
@@ -1139,12 +1147,15 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
     myRequests,
     adminDashboard,
     adminRequests,
+    adminRequestPagination,
     teamCalendarRequests,
+    teamCalendarRange,
     loadingRequests,
     loadingTeamCalendarRequests,
     applying,
     applyingOnBehalf,
     reviewing,
+    loadingAdminDashboard,
     error,
     message,
   } = useSelector((state) => state.leave);
@@ -1152,10 +1163,12 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
   const accountType = String(user?.accountType || "").trim().toLowerCase();
   const roleType = getRoleType(user || {});
   const isSuperAdmin = accountType === "superadmin";
+  const isHr = isHrDepartment(user || {});
+  const isLeaveAdmin = isSuperAdmin || isHr || ["hr", "admin"].includes(accountType);
   const isEmployeeAccount = ["employee", "agent", "supervisor"].includes(accountType);
   const isSupervisor = isEmployeeAccount && roleType === "supervisor" && !isSuperAdmin;
-  const canViewTeamLeave = isSuperAdmin || isSupervisor;
-  const canReviewLeave = isSuperAdmin;
+  const canViewTeamLeave = isLeaveAdmin || isSupervisor;
+  const canReviewLeave = isLeaveAdmin;
 
   const [leaveForm, setLeaveForm] = useState({
     leaveType: "L",
@@ -1175,17 +1188,21 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
     reason: "",
   });
   const [behalfEmployeeSearch, setBehalfEmployeeSearch] = useState("");
+  const [showBehalfForm, setShowBehalfForm] = useState(false);
   const [requestFilter, setRequestFilter] = useState("pending");
+  const [adminViewTab, setAdminViewTab] = useState("requests");
   const [search, setSearch] = useState("");
   const [employeeSearch, setEmployeeSearch] = useState("");
   const [employeePage, setEmployeePage] = useState(1);
   const [employeePageSize, setEmployeePageSize] = useState(10);
-  const [reviewRemarks, setReviewRemarks] = useState({});
+  const reviewRemarkRefs = useRef({});
   const [expandedText, setExpandedText] = useState(null);
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1);
   });
+  const [showTeamCalendarModal, setShowTeamCalendarModal] = useState(false);
+  const teamCalendarDateRange = getCalendarDateRange(calendarMonth);
 
   // PAGINATION FOR ADMIN REQUESTS
   const [adminRequestPage, setAdminRequestPage] = useState(1);
@@ -1196,30 +1213,69 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
   const [myHistoryPageSize, setMyHistoryPageSize] = useState(10);
 
   useEffect(() => {
-    if (!isSuperAdmin) {
+    if (!isSuperAdmin && (!canViewTeamLeave || adminViewTab === "requests")) {
       dispatch(fetchMyLeaveRequests());
     }
-  }, [dispatch, isSuperAdmin]);
-
-  useEffect(() => {
-    if (canViewTeamLeave) {
-      dispatch(fetchAdminLeaveDashboard());
-    }
-  }, [dispatch, canViewTeamLeave]);
+  }, [dispatch, isSuperAdmin, canViewTeamLeave, adminViewTab]);
 
   useEffect(() => {
     if (!canViewTeamLeave) return;
+    const dashboardPage = adminDashboard?.pagination;
+    const alreadyLoaded =
+      Number(dashboardPage?.page) === employeePage &&
+      Number(dashboardPage?.limit) === employeePageSize &&
+      String(dashboardPage?.search || "") === employeeSearch;
+    if (alreadyLoaded) return;
+
     const timer = setTimeout(() => {
-      dispatch(fetchAdminLeaveRequests({ status: requestFilter, search }));
-    }, 350);
+      dispatch(fetchAdminLeaveDashboard({
+        page: employeePage,
+        limit: employeePageSize,
+        search: employeeSearch,
+      }));
+    }, employeeSearch ? 300 : adminViewTab === "counts" ? 0 : 500);
     return () => clearTimeout(timer);
-  }, [dispatch, canViewTeamLeave, requestFilter, search]);
+  }, [
+    dispatch,
+    canViewTeamLeave,
+    adminViewTab,
+    adminDashboard?.pagination?.page,
+    adminDashboard?.pagination?.limit,
+    adminDashboard?.pagination?.search,
+    employeePage,
+    employeePageSize,
+    employeeSearch,
+  ]);
 
   useEffect(() => {
-    if (isSupervisor) {
-      dispatch(fetchTeamLeaveCalendarRequests());
-    }
-  }, [dispatch, isSupervisor]);
+    if (!canViewTeamLeave || adminViewTab !== "requests") return;
+    const timer = setTimeout(() => {
+      dispatch(fetchAdminLeaveRequests({
+        status: requestFilter,
+        search,
+        page: adminRequestPage,
+        limit: adminRequestPageSize,
+      }));
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [dispatch, canViewTeamLeave, adminViewTab, requestFilter, search, adminRequestPage, adminRequestPageSize]);
+
+  useEffect(() => {
+    if (!isSupervisor || !showTeamCalendarModal) return;
+    if (
+      teamCalendarRange?.startDate === teamCalendarDateRange.startDate &&
+      teamCalendarRange?.endDate === teamCalendarDateRange.endDate
+    ) return;
+    dispatch(fetchTeamLeaveCalendarRequests(teamCalendarDateRange));
+  }, [
+    dispatch,
+    isSupervisor,
+    showTeamCalendarModal,
+    teamCalendarRange?.startDate,
+    teamCalendarRange?.endDate,
+    teamCalendarDateRange.startDate,
+    teamCalendarDateRange.endDate,
+  ]);
 
   useEffect(() => {
     if (error) toast.error(error);
@@ -1266,9 +1322,11 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
         endSession: "full",
         reason: "",
       }));
-      dispatch(fetchMyLeaveRequests());
-      if (isSupervisor) {
-        dispatch(fetchTeamLeaveCalendarRequests());
+      if (!canViewTeamLeave || adminViewTab === "requests") {
+        dispatch(fetchMyLeaveRequests());
+      }
+      if (isSupervisor && showTeamCalendarModal) {
+        dispatch(fetchTeamLeaveCalendarRequests(teamCalendarDateRange));
       }
     }
   };
@@ -1300,13 +1358,17 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
         reason: "",
       }));
       setBehalfEmployeeSearch("");
-      dispatch(fetchAdminLeaveDashboard());
-      dispatch(fetchAdminLeaveRequests({ status: requestFilter, search }));
+      setShowBehalfForm(false);
+      dispatch(fetchAdminLeaveDashboard({
+        page: employeePage,
+        limit: employeePageSize,
+        search: employeeSearch,
+      }));
     }
   };
 
   const handleReview = async (row, action) => {
-    const rowRemark = String(reviewRemarks[row._id] || "").trim();
+    const rowRemark = String(reviewRemarkRefs.current[row._id]?.value || "").trim();
     if (action !== "reset" && rowRemark.length < 5) {
       toast.error("Please enter approval/rejection remark");
       return;
@@ -1319,10 +1381,19 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
       })
     );
     if (reviewLeaveRequest.fulfilled.match(result)) {
-      setReviewRemarks((prev) => ({ ...prev, [row._id]: "" }));
+      if (reviewRemarkRefs.current[row._id]) reviewRemarkRefs.current[row._id].value = "";
       if (canViewTeamLeave) {
-        dispatch(fetchAdminLeaveDashboard());
-        dispatch(fetchAdminLeaveRequests({ status: requestFilter, search }));
+        dispatch(fetchAdminLeaveRequests({
+          status: requestFilter,
+          search,
+          page: adminRequestPage,
+          limit: adminRequestPageSize,
+        }));
+        dispatch(fetchAdminLeaveDashboard({
+          page: employeePage,
+          limit: employeePageSize,
+          search: employeeSearch,
+        }));
       }
     }
   };
@@ -1356,39 +1427,38 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
   
   const baseEmployees = canViewTeamLeave ? adminDashboard?.employees || [] : [];
 
-  const filteredEmployees = baseEmployees.filter(emp => {
-    if (!employeeSearch.trim()) return true;
-    const searchTerm = employeeSearch.toLowerCase();
-    return (
-      (emp.name && emp.name.toLowerCase().includes(searchTerm)) ||
-      (emp.empId && emp.empId.toLowerCase().includes(searchTerm)) ||
-      (emp.pseudoName && emp.pseudoName.toLowerCase().includes(searchTerm)) ||
-      (emp.department && emp.department.toLowerCase().includes(searchTerm))
-    );
-  });
-  const behalfEmployeeOptions = baseEmployees.filter(emp => {
-    const searchTerm = behalfEmployeeSearch.trim().toLowerCase();
-    if (!searchTerm) return true;
-    return (
-      (emp.name && emp.name.toLowerCase().includes(searchTerm)) ||
-      (emp.username && emp.username.toLowerCase().includes(searchTerm)) ||
-      (emp.empId && emp.empId.toLowerCase().includes(searchTerm)) ||
-      (emp.department && emp.department.toLowerCase().includes(searchTerm))
-    );
-  });
+  const filteredEmployees = baseEmployees;
+  const behalfEmployeeOptions = useMemo(() => {
+    if (!showBehalfForm) return [];
+    return (adminDashboard?.employeeOptions || []).filter((emp) => {
+      const searchTerm = behalfEmployeeSearch.trim().toLowerCase();
+      if (!searchTerm) return true;
+      return (
+        (emp.name && emp.name.toLowerCase().includes(searchTerm)) ||
+        (emp.username && emp.username.toLowerCase().includes(searchTerm)) ||
+        (emp.empId && emp.empId.toLowerCase().includes(searchTerm)) ||
+        (emp.department && emp.department.toLowerCase().includes(searchTerm))
+      );
+    });
+  }, [adminDashboard?.employeeOptions, behalfEmployeeSearch, showBehalfForm]);
   
   // EMPLOYEE PAGINATION CALCULATION
-  const employeeTotalPages = Math.max(1, Math.ceil(filteredEmployees.length / employeePageSize));
+  const employeeCountTotal = Number(adminDashboard?.pagination?.total ?? filteredEmployees.length);
+  const employeeTotalPages = Math.max(
+    1,
+    Number(adminDashboard?.pagination?.totalPages) || Math.ceil(employeeCountTotal / employeePageSize)
+  );
   const safeEmployeePage = Math.min(employeePage, employeeTotalPages);
   const employeeStart = (safeEmployeePage - 1) * employeePageSize;
-  const paginatedEmployees = filteredEmployees.slice(employeeStart, employeeStart + employeePageSize);
+  const paginatedEmployees = filteredEmployees;
 
   // ADMIN REQUESTS PAGINATION CALCULATION
   const adminRequestsList = adminRequests || [];
-  const adminTotalPages = Math.max(1, Math.ceil(adminRequestsList.length / adminRequestPageSize));
+  const adminRequestTotal = Number(adminRequestPagination?.total ?? adminRequestsList.length);
+  const adminTotalPages = Math.max(1, Number(adminRequestPagination?.totalPages) || Math.ceil(adminRequestTotal / adminRequestPageSize));
   const safeAdminPage = Math.min(adminRequestPage, adminTotalPages);
   const adminStart = (safeAdminPage - 1) * adminRequestPageSize;
-  const paginatedAdminRequests = adminRequestsList.slice(adminStart, adminStart + adminRequestPageSize);
+  const paginatedAdminRequests = adminRequestsList;
 
   // MY LEAVE HISTORY PAGINATION CALCULATION
   const myRequestsList = myRequests || [];
@@ -1514,7 +1584,18 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
             </button>
           </form>
               {isSupervisor && (
-                <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowTeamCalendarModal(true)}
+                  className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-4 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50"
+                >
+                  <CalendarDays className="h-5 w-5" />
+                  Open Team Leave Calendar
+                </button>
+              )}
+              {isSupervisor && showTeamCalendarModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm sm:p-6">
+                <div className="max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-xl bg-white p-5 shadow-2xl">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
@@ -1544,6 +1625,14 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                         title="Next month"
                       >
                         <ChevronRight className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowTeamCalendarModal(false)}
+                        className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        aria-label="Close team leave calendar"
+                      >
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -1613,11 +1702,12 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                     </div>
                   )}
                 </div>
+                </div>
               )}
             </div>
         )}
 
-        {!isSuperAdmin && (
+        {!isSuperAdmin && (!canViewTeamLeave || adminViewTab === "requests") && (
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2.5">
               <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
@@ -1754,8 +1844,29 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
 
         {canViewTeamLeave && (
           <>
+        <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setAdminViewTab("requests")}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${adminViewTab === "requests" ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+          >
+            Leave Requests
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdminViewTab("counts")}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${adminViewTab === "counts" ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+          >
+            Leave Count
+          </button>
+        </div>
+        {adminViewTab === "counts" && !adminDashboard && (
+          <div className="rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-500 shadow-sm">
+            Loading leave counts…
+          </div>
+        )}
         {/* STATS ANALYTICS CARDS */}
-        {isSuperAdmin && (
+        {adminViewTab === "counts" && isSuperAdmin && adminDashboard && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm flex items-center justify-between border-l-4 border-l-indigo-500">
             <div>
@@ -1789,8 +1900,31 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
           </div>
         )}
 
-        {isSuperAdmin && (
-          <form onSubmit={handleApplyOnBehalf} className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+        {adminViewTab === "counts" && isSuperAdmin && (
+          <>
+          <button
+            type="button"
+            disabled={!adminDashboard || loadingAdminDashboard}
+            onClick={() => {
+              const open = !showBehalfForm;
+              setShowBehalfForm(open);
+              if (open && !adminDashboard?.employeeOptions) {
+                dispatch(fetchAdminLeaveDashboard({
+                  page: employeePage,
+                  limit: employeePageSize,
+                  search: employeeSearch,
+                  includeEmployeeOptions: true,
+                }));
+              }
+            }}
+            className="rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {showBehalfForm ? "Hide Apply Leave for Employee" : "Apply Leave for Employee"}
+          </button>
+          {showBehalfForm && !adminDashboard?.employeeOptions && loadingAdminDashboard && (
+            <p className="text-sm text-slate-500">Loading employee options…</p>
+          )}
+          {showBehalfForm && adminDashboard?.employeeOptions && <form onSubmit={handleApplyOnBehalf} className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center gap-2.5">
               <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
                 <ShieldCheck className="w-5 h-5" />
@@ -1821,7 +1955,7 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                 >
                   <option value="">Select employee</option>
                   {behalfEmployeeOptions.map((emp) => (
-                    <option key={emp.userId} value={emp.userId}>
+                    <option key={emp.userId || emp._id} value={emp.userId || emp._id}>
                       {(emp.name || emp.username || "Employee")} {emp.empId ? `(${emp.empId})` : ""}
                     </option>
                   ))}
@@ -1903,10 +2037,12 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
             >
               {applyingOnBehalf ? "Submitting..." : "Submit Leave for Employee"}
             </button>
-          </form>
+          </form>}
+          </>
         )}
 
         {/* SECTION: LEAVE REQUESTS QUEUE */}
+        {adminViewTab === "requests" && (
         <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
@@ -1921,7 +2057,10 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
             <div className="flex flex-wrap items-center gap-3">
               <select
                 value={requestFilter}
-                onChange={(e) => setRequestFilter(e.target.value)}
+                onChange={(e) => {
+                  setRequestFilter(e.target.value);
+                  setAdminRequestPage(1);
+                }}
                 className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               >
                 <option value="pending">Pending</option>
@@ -1934,7 +2073,10 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setAdminRequestPage(1);
+                  }}
                   placeholder="Search employee name or ID..."
                   className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                 />
@@ -1996,8 +2138,11 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                       {canReviewLeave && row.status === "pending" ? (
                         <input
                           type="text"
-                          value={reviewRemarks[row._id] || ""}
-                          onChange={(e) => setReviewRemarks((prev) => ({ ...prev, [row._id]: e.target.value }))}
+                          defaultValue=""
+                          ref={(node) => {
+                            if (node) reviewRemarkRefs.current[row._id] = node;
+                            else delete reviewRemarkRefs.current[row._id];
+                          }}
                           placeholder="Type review remark..."
                           className="w-full px-2.5 py-1.5 border border-slate-200 bg-slate-50/50 rounded-md text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition"
                         />
@@ -2051,9 +2196,9 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
               <div className="text-xs font-medium text-slate-500">
                 Showing <span className="text-slate-700">{adminStart + 1}</span> to{" "}
                 <span className="text-slate-700">
-                  {Math.min(adminStart + adminRequestPageSize, adminRequestsList.length)}
+                    {Math.min(adminStart + adminRequestsList.length, adminRequestTotal)}
                 </span>{" "}
-                of <span className="text-slate-700">{adminRequestsList.length}</span> entries
+                  of <span className="text-slate-700">{adminRequestTotal}</span> entries
               </div>
               
               <div className="flex items-center gap-1.5">
@@ -2117,8 +2262,10 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
             </div>
           )}
         </div>
+        )}
 
         {/* SECTION: BALANCE MATRIX ACCORDION */}
+        {adminViewTab === "counts" && (
         <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
@@ -2170,7 +2317,7 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
                     </td>
                   </tr>
                 ))}
-                {filteredEmployees.length === 0 && (
+                {employeeCountTotal === 0 && (
                   <tr>
                     <td colSpan="4" className="py-8 text-center text-slate-400 italic">
                       No matching records found.
@@ -2182,14 +2329,14 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
           </div>
 
           {/* DYNAMIC PAGINATION CONTROLS FOOTER */}
-          {filteredEmployees.length > 0 && (
+          {employeeCountTotal > 0 && (
             <div className="px-5 py-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs font-medium text-slate-500">
                 Showing <span className="text-slate-700">{employeeStart + 1}</span> to{" "}
                 <span className="text-slate-700">
-                  {Math.min(employeeStart + employeePageSize, filteredEmployees.length)}
+                    {Math.min(employeeStart + paginatedEmployees.length, employeeCountTotal)}
                 </span>{" "}
-                of <span className="text-slate-700">{filteredEmployees.length}</span> entries
+                  of <span className="text-slate-700">{employeeCountTotal}</span> entries
               </div>
               
               <div className="flex items-center gap-1.5">
@@ -2229,6 +2376,7 @@ const LeaveManagement = ({ embeddedAdmin = false }) => {
             </div>
           )}
         </div>
+        )}
           </>
         )}
 

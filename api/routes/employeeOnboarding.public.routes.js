@@ -149,10 +149,6 @@ router.post("/employee/onboarding/v2/esign/sign", async (req, res) => {
 
     await user.save();
 
-    console.log(
-      `[esign] user=${user._id} policy=${policyKey} signed. allSigned=${allSigned} url=${uploaded.secure_url}`
-    );
-
     if (allSigned) await markOnboardingTokenUsed(record._id);
 
     return res.status(200).json({

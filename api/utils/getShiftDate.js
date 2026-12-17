@@ -32,4 +32,3 @@ const getShiftDate = () => {
 
   return { allowed: true, taskDate: formatted };
 };
-console.log(getShiftDate());

@@ -154,12 +154,12 @@ const TicketManagement = () => {
   };
 
   // Dynamically calculate columns for responsive colSpan
-  const totalColumns = isITUser ? 6 : 6; 
+  const totalColumns = isITUser ? 6 : 6;
 
   return (
     <main className="min-h-screen bg-[#f8fafc] px-4 py-8 sm:px-6 lg:px-8 font-sans antialiased selection:bg-blue-500/10">
       <div className="mx-auto max-w-7xl space-y-8">
-        
+
         {/* Top Header Card */}
         <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between transition-all duration-300">
           <div>
@@ -268,7 +268,7 @@ const TicketManagement = () => {
 
         {/* Tickets Grid/Table Section */}
         <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_12px_-5px_rgba(0,0,0,0.05)] transition-all duration-300">
-          
+
           {/* Table Control Header */}
           <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5 text-slate-900">
@@ -279,7 +279,7 @@ const TicketManagement = () => {
                 {isITUser ? "All Corporate Logs" : "Personal Tracking Ledger"}
               </h2>
             </div>
-            
+
             <div className="flex flex-wrap items-center gap-3">
               {isITUser && (
                 <div className="relative min-w-[240px]">
@@ -330,8 +330,8 @@ const TicketManagement = () => {
                         <HelpCircle size={28} className="text-slate-300" />
                         <h3 className="text-sm font-semibold text-slate-900">No records discovered</h3>
                         <p className="text-xs text-slate-500">
-                          {searchQuery && isITUser 
-                            ? "Adjust your filter terms. We couldn't match any employee profiles." 
+                          {searchQuery && isITUser
+                            ? "Adjust your filter terms. We couldn't match any employee profiles."
                             : "Excellent! No outstanding hardware or software malfunctions reported."}
                         </p>
                       </div>
@@ -340,7 +340,7 @@ const TicketManagement = () => {
                 ) : (
                   filteredTickets.map((ticket) => (
                     <tr key={ticket._id} className="group transition-colors hover:bg-slate-50/50 align-top">
-                      
+
                       {/* Ticket Issue Info */}
                       <td className="max-w-xs md:max-w-sm px-5 py-4">
                         <div className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">

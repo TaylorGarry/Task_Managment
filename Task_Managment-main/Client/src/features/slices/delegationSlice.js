@@ -240,15 +240,12 @@ const delegationSlice = createSlice({
         state.activeDelegations = safeList;
         state.totalCount = safeList.length;
         state.error = null;
-        console.log('Active delegations loaded:', safeList.length);
       })
       .addCase(fetchActiveDelegations.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         console.error('Failed to fetch active delegations:', action.payload);
       })
-      
-      // ========== Fetch My Delegations (Assignee View) ==========
       .addCase(fetchMyDelegations.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -258,8 +255,6 @@ const delegationSlice = createSlice({
         state.loading = false;
         state.myDelegations = safeList;
         state.error = null;
-        console.log('My delegations (as assignee) loaded:', safeList.length);
-        // Log each delegation for debugging
         safeList.forEach(d => {
           console.log(`  - Delegation: ${d.delegator?.username} -> ${d.assignee?.username} (${d.startDate} to ${d.endDate})`);
         });
@@ -269,8 +264,6 @@ const delegationSlice = createSlice({
         state.error = action.payload;
         console.error('Failed to fetch my delegations:', action.payload);
       })
-      
-      // ========== Fetch My Delegated Work (Delegator View) ==========
       .addCase(fetchMyDelegatedWork.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -280,15 +273,12 @@ const delegationSlice = createSlice({
         state.loading = false;
         state.myDelegatedWork = safeList;
         state.error = null;
-        console.log('My delegated work (as delegator) loaded:', safeList.length);
       })
       .addCase(fetchMyDelegatedWork.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         console.error('Failed to fetch my delegated work:', action.payload);
       })
-      
-      // ========== End Delegation Early ==========
       .addCase(endDelegationEarly.pending, (state) => {
         state.ending = true;
         state.endError = null;
@@ -297,17 +287,14 @@ const delegationSlice = createSlice({
         state.ending = false;
         const updatedDelegation = action.payload;
         if (updatedDelegation?._id) {
-          // Update in active delegations
           const index = state.activeDelegations.findIndex(d => d._id === updatedDelegation._id);
           if (index !== -1) {
             state.activeDelegations[index] = updatedDelegation;
           }
-          // Update in my delegations
           const myIndex = state.myDelegations.findIndex(d => d._id === updatedDelegation._id);
           if (myIndex !== -1) {
             state.myDelegations[myIndex] = updatedDelegation;
           }
-          // Update in my delegated work
           const workIndex = state.myDelegatedWork.findIndex(d => d._id === updatedDelegation._id);
           if (workIndex !== -1) {
             state.myDelegatedWork[workIndex] = updatedDelegation;
@@ -319,8 +306,6 @@ const delegationSlice = createSlice({
         state.ending = false;
         state.endError = action.payload;
       })
-      
-      // ========== Fetch Delegation History ==========
       .addCase(fetchDelegationHistory.pending, (state) => {
         state.fetchingHistory = true;
         state.historyError = null;
@@ -334,8 +319,6 @@ const delegationSlice = createSlice({
         state.fetchingHistory = false;
         state.historyError = action.payload;
       })
-      
-      // ========== Fetch Team Leaders ==========
       .addCase(fetchTeamLeaders.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -344,15 +327,12 @@ const delegationSlice = createSlice({
         state.loading = false;
         state.teamLeaders = ensureArray(action.payload);
         state.error = null;
-        console.log('Team leaders loaded:', state.teamLeaders.length);
       })
       .addCase(fetchTeamLeaders.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         console.error('Failed to fetch team leaders:', action.payload);
       })
-      
-      // ========== Fetch Team Members ==========
       .addCase(fetchTeamMembers.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -361,7 +341,6 @@ const delegationSlice = createSlice({
         state.loading = false;
         state.teamMembers = ensureArray(action.payload);
         state.error = null;
-        console.log('Team members loaded:', state.teamMembers.length);
       })
       .addCase(fetchTeamMembers.rejected, (state, action) => {
         state.loading = false;
@@ -370,8 +349,6 @@ const delegationSlice = createSlice({
       });
   },
 });
-
-// ==================== Selectors ====================
 
 export const selectActiveDelegations = (state) => state.delegation.activeDelegations;
 export const selectMyDelegations = (state) => state.delegation.myDelegations;
@@ -411,13 +388,10 @@ export const selectIsUserAssignee = (state, userId) => {
 };
 
 export const selectCurrentUserActiveDelegation = (state, currentUserId) => {
-  // As delegator (user is on leave)
   const asDelegator = state.delegation.activeDelegations.find(
     d => d.delegator?._id === currentUserId && d.status === 'active'
   );
   if (asDelegator) return { type: 'delegator', data: asDelegator };
-  
-  // As assignee (user is handling someone's work)
   const asAssignee = state.delegation.myDelegations.find(
     d => d.assignee?._id === currentUserId && d.status === 'active'
   );
@@ -425,8 +399,6 @@ export const selectCurrentUserActiveDelegation = (state, currentUserId) => {
   
   return null;
 };
-
-// ==================== Export Actions ====================
 
 export const {
   clearErrors,

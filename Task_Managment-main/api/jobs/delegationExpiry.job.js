@@ -12,7 +12,6 @@ cron.schedule("0 * * * *", async () => {
     for (const delegation of expiredDelegations) {
       delegation.status = "expired";
       await delegation.save();
-      console.log(`Delegation ${delegation._id} expired for ${delegation.delegator}`);
     }
     
     if (expiredDelegations.length > 0) {
